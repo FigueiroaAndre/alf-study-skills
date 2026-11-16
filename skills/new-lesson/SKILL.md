@@ -1,6 +1,6 @@
 ---
 name: new-lesson
-description: Create the next lesson of the study repository. Find the next ROADMAP.md subsection that has no lesson in Lessons/, or use the subject in the argument. Then create the lesson folder with one theory topic per roadmap bullet (lesson-theory-writer agent), ordered exercises with test files (lesson-exercise-writer agent), a quiz, and progress.json. It does not change state.json: at the end, it asks if the user wants to select the new lesson with the select-lesson skill (with --select, it selects it without a question). Use when the user runs /new-lesson or wants a new lesson, and from the select-lesson skill.
+description: Create the next lesson of the study repository. Find the next ROADMAP.md subsection that has no lesson in Lessons/, or use the subject in the argument. Then create the lesson folder with one theory topic per roadmap bullet (one lesson-theory-writer agent), a quiz (lesson-quiz-writer agent), 4 to 6 planned exercises with test files (lesson-exercise-writer agents, in parallel), and progress.json. It does not change state.json: at the end, it asks if the user wants to select the new lesson with the select-lesson skill (with --select, it selects it without a question). Use when the user runs /new-lesson or wants a new lesson, and from the select-lesson skill.
 argument-hint: [roadmap subsection number or title, or any subject] [--select]
 ---
 
@@ -21,7 +21,7 @@ If `$ARGUMENTS` contains `--select`, remove it from the arguments and remember i
 
 Write all study files in the language of the study profile, and follow the language rule in `CLAUDE.md`. Use the same language when you talk to the user.
 
-Read [references/support-assets.md](references/support-assets.md) in the folder of this skill. It tells when and how to add diagrams, tables, and asset files (HTML pages, screenshots, Docker Compose files, seed data). Its main rule: add an aid only when it helps the student more than text does. You use it for the quiz and the exercise plan. The agents use it too: give them the **absolute path** of this file in their prompts (`<support assets guide>` below).
+Read [references/support-assets.md](references/support-assets.md) in the folder of this skill. It tells when and how to add diagrams, tables, and asset files (HTML pages, screenshots, Docker Compose files, seed data). Its main rule: add an aid only when it helps the student more than text does. You use it for the exercise plan. The agents use it too: give them the **absolute path** of this file in their prompts (`<support assets guide>` below).
 
 ## 1. Pick the lesson
 
@@ -59,49 +59,83 @@ Tell the user which lesson you picked, and why (next in the roadmap, or from the
 
 ## 4. Write the theory
 
-Start the `lesson-theory-writer` agent with the Agent tool, **one time for each topic**, in topic order. Start the next agent only after the previous agent is finished. Do not run them in parallel: each agent reads the theory of the topics before it.
+Start **one** `lesson-theory-writer` agent with the Agent tool. It writes all the topics, in order, so each topic builds on the topics before it. Wait for it to finish.
 
-Prompt for each agent:
+Prompt for the agent:
 
 ```
-Write theory topic <N> of <total> for the study repository at <absolute path of the current working directory>.
+Write the theory topics of a lesson for the study repository at <absolute path of the current working directory>.
 Lesson folder: Lessons/<NN>_<subject>
-Topic folder: Lessons/<NN>_<subject>/Theory/<N>_<topic>
-Topic title: <title>
-Topic scope: <full text of the roadmap bullet, or the scope sentence>
 Support assets guide: <support assets guide>
 Covers line: **Covers:** PROGRESS.md <number> <subsection title>   (or: **Covers:** none)
 Roadmap subsection (all bullets, for context):
 <the full text of the subsection, including the Practice bullet>
-All topics of this lesson, in order:
-<N>_<topic>: <title>
+Topics to write, in order:
+<N>. Folder: Lessons/<NN>_<subject>/Theory/<N>_<topic>
+   Title: <title>
+   Scope: <full text of the roadmap bullet, or the scope sentence>
 ...
 ```
 
-After each agent finishes:
+After the agent finishes:
 
-- Check that `theory.md`, `practice.md` and `practice-solution.md` exist in the topic folder.
+- Check that `theory.md`, `practice.md` and `practice-solution.md` exist in each topic folder.
 - If the agent added assets, check that each file linked from the Markdown files exists, and that `assets/` has no unused file.
-- If a file is missing, or the agent reports a problem, start the agent again one time with the problem in the prompt. If it fails again, stop and tell the user which topics are done.
+- If a file is missing, or the agent reports a problem, start the agent again one time. In the prompt, list only the topics that are missing or have a problem, and say that the other topics already exist and must not change. If it fails again, stop and tell the user which topics are done.
 
-## 5. Write the exercises
+## 5. Write the quiz and the exercises
 
-### 5.1 Plan the exercises
+The quiz and the exercises need only the theory. Do them at the same time.
 
-Read all the `theory.md` files of the lesson. Then plan **up to 10** exercises, in order of difficulty. Fewer is good if the subject is small. Do not add exercises only to have more.
+### 5.1 Start the quiz agent
+
+Start the `lesson-quiz-writer` agent with the Agent tool. Do not wait for it. Continue with 5.2 while it runs.
+
+```
+Write the quiz of a lesson for the study repository at <absolute path of the current working directory>.
+Lesson folder: Lessons/<NN>_<subject>
+Support assets guide: <support assets guide>
+```
+
+### 5.2 Plan the exercises
+
+Read all the `theory.md` files of the lesson. Then plan **up to 6** exercises, in order of difficulty. Usually plan 4 to 6. Plan fewer only if the subject is very small. Do not add exercises only to have more.
 
 - The first exercises are small and guided. They practice one idea each.
 - The later exercises combine ideas from more topics. They are more open.
 - The last exercises cover the `**Practice:**` bullet of the roadmap subsection, if there is one.
 - Each topic is used by at least one exercise.
 
-For each exercise, write: the folder name `<N>_<exercise_name>` (`<N>` starts at `1`, no leading zero; `<exercise_name>` is `snake_case` in English), a title, the topics it practices, and one or two sentences about what it asks and what it adds to the exercise before it.
+The exercise agents run at the same time, and they cannot see each other's work. So the plan must give each agent all it needs to keep the progression and the same style.
 
-Also plan the **setup** of each exercise, with the support assets guide. Ask: does the student need a service, data, or files that are not the goal of the exercise? For example, a database for an exercise about queries, or an HTML page for an exercise about CSS selectors. If yes, write the setup in one line (e.g. "`compose.yaml` with PostgreSQL 17 and `seed.sql` with 3 tables"). If no, write "none". Most exercises need no setup. When more exercises need the same service, use the same setup in each of them, so the student learns it one time.
+**For each exercise**, write:
 
-### 5.2 Start the agents
+- the folder name `<N>_<exercise_name>` (`<N>` starts at `1`, no leading zero; `<exercise_name>` is `snake_case` in English),
+- a title,
+- the topics it practices,
+- what it asks, in one or two sentences,
+- what it adds to the exercise before it (for exercise 1: "first exercise"),
+- what it must not include, because a later exercise practices it (or "nothing"),
+- the setup: "shared setup", or "none". Most exercises need no setup.
 
-Start the `lesson-exercise-writer` agent with the Agent tool, **one time for each exercise**, in order. Start the next agent only after the previous agent is finished. Do not run them in parallel: each agent reads the exercises before it, to keep the difficulty progression.
+**Shared conventions**, for all the exercises:
+
+- the form of the verification file (e.g. "a Python file with `unittest`, named `test_<exercise_name>.py`"),
+- the starter file convention (e.g. "`<exercise_name>.py` with the function signatures and `TODO` markers"), or "no starter file",
+- the command that runs the verification, from the exercise folder,
+- the output format of the verification (one line for each check, a summary, a non-zero exit code on failure).
+
+**Shared setup.** Use the support assets guide. Ask: does the student need a service, data, or files that are not the goal of the exercises? For example, a database for exercises about queries, or an HTML page for exercises about CSS selectors. If yes:
+
+- Write the setup files (e.g. `compose.yaml` and `seed.sql`) one time, in a temporary directory outside the study repository.
+- If Docker is available and the setup has a service, start it there one time to check that it works, and then stop it with `docker compose down -v`. If you cannot run it, say so in the report.
+- All the exercises with the setup "shared setup" copy these files. The student then learns the setup one time.
+
+If no exercise needs a setup, write "Shared setup: none".
+
+### 5.3 Start the exercise agents
+
+Start one `lesson-exercise-writer` agent for each exercise with the Agent tool, **all at the same time** (in one message).
 
 Prompt for each agent:
 
@@ -112,29 +146,34 @@ Exercise folder: Lessons/<NN>_<subject>/Exercises/<N>_<exercise_name>
 Title: <title>
 Topics practiced: <list of topic folders>
 What it asks: <the sentences from the plan>
-Setup: <the setup line from the plan, or none>
+What it adds to the exercise before it: <from the plan>
+What it must not include: <from the plan>
+Setup: <shared setup: the absolute path of the temporary directory with the setup files, and the list of the files; or none>
 Support assets guide: <support assets guide>
+Shared conventions:
+<the shared conventions from the plan>
 Full exercise plan, in order:
-<N>_<exercise_name>: <title> — <what it asks>
+<N>_<exercise_name>: <title> — <what it asks> — adds: <what it adds>
 ...
 ```
 
-After each agent finishes:
+After all the agents finish:
 
-- Check that `exercise.md` and at least one verification file exist in the exercise folder.
-- If the plan has a setup, check that the setup files exist and that `exercise.md` has a `## Setup` section. Check that each file linked from `exercise.md` exists.
-- Check that the agent ran the verification against a correct solution and that it passed. The agent reports this.
-- If a check fails, start the agent again one time with the problem in the prompt. If it fails again, stop and tell the user which exercises are done.
+- Check that `exercise.md` and at least one verification file exist in each exercise folder.
+- If the exercise has the shared setup, check that the setup files exist, that they are the same as the files of the shared setup, and that `exercise.md` has a `## Setup` section. Check that each file linked from `exercise.md` exists.
+- Check that each agent ran the verification against a correct solution and that it passed, and that the starter (or no solution) fails clearly. The agents report this.
+- Check that the exercises follow the shared conventions: the same form of verification file and the same command.
+- If a check fails, start again only the agents of the exercises that failed, one time, with the problem in the prompt. You can start them at the same time. If one fails again, stop and tell the user which exercises are done.
 
-## 6. Write `quiz.md`
+## 6. Check the quiz
 
-Create `Lessons/<NN>_<subject>/quiz.md` with **at most 10 questions**. Fewer is good. Do not add questions only to have more. The questions check the understanding of all the `theory.md` files of the lesson.
+Wait for the `lesson-quiz-writer` agent to finish. Then check:
 
-- Mix the question types: multiple choice (options A–D, exactly one correct), true/false, "what does this code do / what is the result?" with a short snippet, and some open questions ("explain why...", "compare X with <a technology from the user context>").
-- Number the questions. Put them in order from easy to hard. Ask only about what the theory explains.
-- Under each question, add a `**Your answer:**` line for the student.
-- Put the answer key at the end, in a collapsed block: `<details><summary>Answer key</summary> ... </details>`. Give a one-line explanation for each answer. For open questions, give the key points of a good answer.
-- A question can use an aid from the support assets guide, when the question is about it. For example: "What does this diagram show?" with a Mermaid diagram, "Which CSS gives this result?" with a screenshot, or a table to complete. Put the quiz asset files in `Lessons/<NN>_<subject>/assets/`. An aid must not give the answer away. Most quizzes need no aid.
+- `Lessons/<NN>_<subject>/quiz.md` exists, and it has 10 questions or fewer.
+- Each question has a `**Your answer:**` line, and the answer key is at the end in a collapsed `Answer key` block.
+- Each asset file that `quiz.md` links exists in `Lessons/<NN>_<subject>/assets/`.
+
+If a check fails, or the agent reports a problem, start the agent again one time with the problem in the prompt. If it fails again, stop and tell the user what is done.
 
 ## 7. Write `progress.json`
 
@@ -171,8 +210,9 @@ Do not change `state.json`. Step 10 offers to select the new lesson.
 - `Theory/` has one folder for each planned topic. Each folder has `theory.md`, `practice.md` and `practice-solution.md`. `practice.md` has no solutions. Each `theory.md` has the same `**Covers:**` line on its second line.
 - Each exercise folder has `exercise.md` and a verification file. No exercise folder has a solution.
 - Every asset file that a Markdown file links exists, and every file in an `assets/` folder is linked. No service or tool wrote files (data, logs, build output) into the lesson folder.
-- `quiz.md` has 10 questions or fewer. The code snippets in it give the results that the answer key says. Run them if you are not sure.
+- `quiz.md` has 10 questions or fewer. The quiz agent ran the code snippets, and they give the results that the answer key says. Run a snippet if the agent could not run it.
 - `progress.json` lists every theory folder and every exercise folder. `progress.json` is valid JSON.
+- Remove the temporary directory of the shared setup, if you made one.
 - Do not edit `ROADMAP.md`, `PROGRESS.md` or `state.json`. `/check-progress` checks the `PROGRESS.md` items when the lesson is complete.
 
 ## 9. Report

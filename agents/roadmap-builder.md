@@ -27,7 +27,7 @@ If `CLAUDE.md` is missing, or the subject of study or the user context is empty,
 - **Follow the goals.** Stress the topics that matter most for the goals in the user context. If a goal names a next subject (e.g. "then learn Spring"), stop before that subject, and add topics that prepare for it (e.g. reflection and annotations before Spring).
 - **Respect the version.** Use only features that exist in the version in the subject of study. Say which version added a feature when it matters. Mark preview or experimental features as optional. If you are not sure about a feature or a version, check it with a web search.
 - **Use the user's background.** Where the user context names a related technology that the user knows, relate the new concept to it, and say where the analogy breaks down.
-- **Keep each subsection small.** One `####` subsection is one lesson, with up to 10 exercises.
+- **Keep each subsection small.** One `####` subsection is one lesson, with up to 6 exercises.
 - **Order matters.** Each section builds on the sections before it.
 - **Environment setup.** If the prompt says that the user needs the setup guide, subsection `1.1` is the setup of the development environment. Write it for the user's operating system, and follow the user's preferences (editor or IDE, install method, build tool). Cover the install, how to check that each tool works, and how to run a first small program. Use only the tools that the BEGINNER level needs. If the setup is not needed, do not add a setup subsection.
 

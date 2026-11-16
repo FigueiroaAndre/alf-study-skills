@@ -1,6 +1,6 @@
 # Support assets and visual aids
 
-This guide tells you when and how to add support to the text of a lesson: diagrams, tables, and asset files (HTML pages, screenshots, Docker Compose files, seed data, sample files). The `new-lesson` skill and its agents (`lesson-theory-writer`, `lesson-exercise-writer`) follow it.
+This guide tells you when and how to add support to the text of a lesson: diagrams, tables, and asset files (HTML pages, screenshots, Docker Compose files, seed data, sample files). The `new-lesson` skill and its agents (`lesson-theory-writer`, `lesson-exercise-writer`, `lesson-quiz-writer`) follow it.
 
 ## The main rule: add an aid only when it helps
 

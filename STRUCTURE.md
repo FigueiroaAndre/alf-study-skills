@@ -54,7 +54,7 @@ This file describes the folders and files that the commands in `commands/`, the 
 | `Lessons/<NN>_<subject>/Theory/<N>_<topic>/theory.md` | – | – | **create** (with the `lesson-theory-writer` agent) | read (`**Covers:**` line) | read | – |
 | `Lessons/<NN>_<subject>/Theory/<N>_<topic>/practice.md` and `practice-solution.md` | – | – | **create** (with the `lesson-theory-writer` agent) | – | read (with the `lesson-checker` agent) | – |
 | `Lessons/<NN>_<subject>/Theory/<N>_<topic>/` (the student's practice files) | – | – | – | – | read (with the `lesson-checker` agent) | read (to find work in progress) |
-| `Lessons/<NN>_<subject>/quiz.md` | – | – | **create** | – | read | – |
+| `Lessons/<NN>_<subject>/quiz.md` | – | – | **create** (with the `lesson-quiz-writer` agent) | – | read | – |
 | `Lessons/<NN>_<subject>/progress.json` | – | **update** (format and missing entries) | **create** | read | **update** | read (to find progress commits) |
 | `Lessons/<NN>_<subject>/Exercises/<N>_<name>/exercise.md` and verification file | – | – | **create** (with the `lesson-exercise-writer` agent) | – | read | – |
 | `Projects/<project_name>/project_description.md` | – | – | – | – | – | – |
@@ -224,7 +224,7 @@ This file points to the current lesson and the current project. `/bootstrap` cre
 ### `Theory/<N>_<topic>/`
 
 - One folder for each concept bullet of the roadmap subsection, in the same order. `<N>` starts at `1` and has no leading zero. `<topic>` is a short `snake_case` name.
-- The `lesson-theory-writer` agent writes each folder. `/new-lesson` starts the agents one after another. Each agent reads the theory of the earlier topics, so the topics connect.
+- One `lesson-theory-writer` agent writes all the folders, in order. Each topic builds on the earlier topics, so the topics connect.
 
 #### `theory.md`
 
@@ -238,7 +238,7 @@ The text of one topic. The second line must be a `**Covers:**` line. All topics 
 
 `/new-lesson` and `/check-progress` use this line to find the subsection that the lesson covers. A lesson that is not in `PROGRESS.md` uses `**Covers:** none`.
 
-The file ends with a "Common pitfalls" list, a "Key takeaways" list, and a "Further reading" list (documentation, articles, videos).
+The file ends with a "Common pitfalls" list and a "Key takeaways" list. Older lessons can also have a "Further reading" list.
 
 #### `practice.md`
 
@@ -250,15 +250,15 @@ The solutions of the two exercises in `practice.md`, with a short explanation. I
 
 ### `Exercises/<N>_<exercise_name>/`
 
-- Up to 10 folders, in order of difficulty. `<N>` starts at `1` and has no leading zero.
-- The `lesson-exercise-writer` agent writes each folder. `/new-lesson` starts the agents one after another. Each agent reads all the theory and the earlier exercises, to keep the difficulty progression.
+- Up to 6 folders (usually 4 to 6), in order of difficulty. `<N>` starts at `1` and has no leading zero. Older lessons can have up to 10.
+- `/new-lesson` plans all the exercises first: what each one adds, shared conventions for the verification files, and a shared setup. Then one `lesson-exercise-writer` agent writes each folder. The agents run in parallel and follow the plan, to keep the difficulty progression.
 - Each folder has an `exercise.md` with the title, goal, requirements, examples with the exact expected output, a "How to verify" section, and optional hints. It has no solution.
 - Each folder has a verification file (e.g. a test file) that the student runs to test the solution. `exercise.md` gives the command. For an exercise that cannot be tested automatically, the folder has a `checklist.md`.
 - A folder can also have a starter file with `TODO` markers. The student writes the code in this folder.
 
 ### `quiz.md`
 
-- Up to 10 numbered questions about all the theory topics of the lesson.
+- Up to 10 numbered questions about all the theory topics of the lesson. The `lesson-quiz-writer` agent writes it, at the same time as the exercises.
 - Each question has a `**Your answer:**` line. The student writes the answer there.
 - The answer key is at the end, in a collapsed block:
 
