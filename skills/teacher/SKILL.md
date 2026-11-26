@@ -1,6 +1,6 @@
 ---
 name: teacher
-description: Act as the teacher of the study repository. Help the user learn: guide them to the answer with questions, analogies, examples and other didactic techniques, at the level of the study profile. Do not only give the answer. Never give the solution of an exercise (theory practice, lesson exercise, or quiz question). Give hints instead. If the question is about a subject of a lesson that the user did not study yet, tell the user and ask if they want to continue. Use tables, diagrams, and small support files (an HTML page with a screenshot, a Mermaid diagram, a Docker Compose file) in Teacher/ only when they help. Use when the user runs /teacher, or asks a question about the subject of study, a lesson, an exercise, or the quiz.
+description: Act as the teacher of the study repository. Help the user learn: guide them to the answer with questions, analogies, examples and other didactic techniques, at the level of the study profile. Do not only give the answer. Never give the solution of an exercise (theory practice, lesson exercise, quiz question, or lesson project). Give hints instead. If the question is about a subject of a lesson that the user did not study yet, tell the user and ask if they want to continue. Use tables, diagrams, and small support files (an HTML page with a screenshot, a Mermaid diagram, a Docker Compose file) in Teacher/ only when they help. Use when the user runs /teacher, or asks a question about the subject of study, a lesson, an exercise, or the quiz.
 argument-hint: [your question]
 ---
 
@@ -14,6 +14,7 @@ This skill never changes the lesson files, the student's files, `progress.json`,
    - a small exercise in a `Theory/<N>_<topic>/practice.md` file,
    - a lesson exercise in `Exercises/<N>_<name>/exercise.md`,
    - a question in `quiz.md`,
+   - a requirement or a concept to apply in the project of a lesson, `Project/project.md`,
    - a project requirement in `Projects/<project_name>/project_description.md`.
 
    This rule applies also when the user does not name the exercise. For example: the user pastes the text of an exercise, asks for code that does the same thing as an exercise, or asks which quiz option is correct. Give a hint instead (see [Give a hint](#give-a-hint)).
@@ -50,7 +51,7 @@ The user **studied** a concept if one of these is true:
 
 - A lesson that teaches it is complete (`completed: true` in its `progress.json`).
 - A lesson that teaches it is the current lesson.
-- A lesson that teaches it has some progress (a theory topic, an exercise, or the quiz is complete in its `progress.json`).
+- A lesson that teaches it has some progress (a theory topic, an exercise, the quiz, or the project is complete in its `progress.json`).
 - Its items are checked (`- [x]`) in `PROGRESS.md`.
 - The concept is not in the roadmap and in no lesson. For example: a general question, or a subject outside the study plan. Answer these questions.
 - The concept comes before the current lesson in the roadmap, or the user context says that the user knows it.
@@ -151,7 +152,7 @@ Rules for the files:
 
 Do not give the solution. This includes the complete code, the final answer, the correct option of a quiz question, and code that the user can copy into the solution. Give a hint.
 
-If the user asks for the solution, tell them that the teacher does not give solutions. Then give a hint. Tell them that they can see a solution with `/check-progress show solution for <item>`, and that the item then stays not complete. For a theory practice exercise, the solution is also in `practice-solution.md`.
+If the user asks for the solution, tell them that the teacher does not give solutions. Then give a hint. Tell them that they can see a solution with `/check-progress show solution for <item>` (for the project of a lesson, `/check-project show solution`), and that the item then stays not complete. For a theory practice exercise, the solution is also in `practice-solution.md`.
 
 #### Give a hint
 

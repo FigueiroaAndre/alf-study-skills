@@ -1,6 +1,6 @@
 ---
 name: commit
-description: Commit the current changes of the study repository, with a subject line only (no body, no footer). Split the changes into one commit per logical change. A change that records study progress (a theory topic, an exercise, the quiz, a lesson or a project is complete, or the student worked on one) gets a progress commit with a fixed template, so the git history shows the progress of the student. Progress commits are atomic: one commit per progression. If the study repository is not a git repository, or git has no user name or email, do nothing. All other changes (skills, CLAUDE.md, new lessons, and so on) get a Conventional Commits subject line. Use when the user runs /commit or asks to commit in the study repository, and when the check-progress skill invokes it.
+description: Commit the current changes of the study repository, with a subject line only (no body, no footer). Split the changes into one commit per logical change. A change that records study progress (a theory topic, an exercise, the quiz, a lesson or a project is complete, or the student worked on one) gets a progress commit with a fixed template, so the git history shows the progress of the student. Progress commits are atomic: one commit per progression. If the study repository is not a git repository, or git has no user name or email, do nothing. All other changes (skills, CLAUDE.md, new lessons, and so on) get a Conventional Commits subject line. Use when the user runs /commit or asks to commit in the study repository, and when the check-progress or check-project skill invokes it.
 argument-hint: [optional note about what to commit]
 ---
 
@@ -39,7 +39,7 @@ If one of these checks fails, do nothing. Do not run `git init`, do not change t
 A progress change is a change that records the work of the student. Find them in these files:
 
 - `Lessons/<NN>_<subject>/progress.json` and `Projects/<project_name>/progress.json`: compare each file with its version in `HEAD` (`git show HEAD:<path>`). If the file is untracked, compare it with a file where all values are `false`.
-- The student's files: the code in `Exercises/<N>_<name>/`, the answers in `quiz.md`, the student's work in `Theory/<N>_<topic>/`, and the code in `Projects/<project_name>/`.
+- The student's files: the code in `Exercises/<N>_<name>/`, the answers in `quiz.md`, the student's work in `Theory/<N>_<topic>/`, the code in the `Project/` folder of a lesson (not `project.md`, `acceptance-tests/` or `assets/`), and the code in `Projects/<project_name>/`.
 
 A value that changes from `false` to `true` is a **completion**. Only `progress.json` decides a completion. Do not decide that an item is complete from the student's code. The `check-progress` skill sets these values.
 
@@ -48,6 +48,7 @@ A value that changes from `false` to `true` is a **completion**. Only `progress.
 | `theory[].completed` of `<N>_<topic>` | theory topic `<N>_<topic>` |
 | `exercises[].completed` of `<N>_<name>` | exercise `<N>_<name>` |
 | `isQuizCompleted` | quiz |
+| `isProjectCompleted` of a lesson | project (of the lesson) |
 | `completed` of a lesson | lesson |
 | `completed` of a project | project |
 
@@ -73,9 +74,10 @@ progress(<folder>): <verb> <item>
 | Exercise | `exercise <N>_<name>` | `progress(03_records): complete exercise 4_bank_account` |
 | Quiz | `quiz` | `progress(03_records): complete quiz` |
 | Lesson | `lesson` | `progress(03_records): complete lesson` |
+| Project of a lesson | `project` | `progress(03_records): complete project` |
 | Project | `project` | `progress(library_manager): complete project` |
 
-Work in progress uses the same items, e.g. `progress(03_records): work on exercise 4_bank_account`, or `progress(library_manager): work on project`.
+Work in progress uses the same items, e.g. `progress(03_records): work on exercise 4_bank_account`, `progress(03_records): work on project`, or `progress(library_manager): work on project`.
 
 - `<N>_<topic>` and `<N>_<name>` are the exact folder names, as in `progress.json`.
 - One commit records one item. Do not put two items in one subject line, and do not put the files of two items in one commit. For example, two complete exercises are two commits, and a complete exercise and a complete lesson are also two commits.
@@ -116,7 +118,7 @@ All changes that are not progress changes use a Conventional Commits subject lin
    - If a file that is not a `progress.json` file has changes from different groups, and one of them is a progress group, ask the user what to do. Otherwise, put the file in the group of its main change.
 3. Order the commits:
    1. The other commits first (for example, a new lesson, or a fix in an exercise test).
-   2. Then the progress commits of each lesson or project, in this order: the theory topics (in folder order), the exercises (in folder order), the quiz, and then the lesson or the project.
+   2. Then the progress commits of each lesson or project, in this order: the theory topics (in folder order), the exercises (in folder order), the quiz, the project of the lesson, and then the lesson. For a project in `Projects/`, the project.
    3. A work in progress commit for an item comes before a completion of the same item, but you usually have only one of them.
 
 ## 7. Split a `progress.json` file

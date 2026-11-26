@@ -41,6 +41,7 @@ If there are no progress commits, or there is no git, use only `progress.json`.
   - the theory topics that are complete, and the first one that is not complete,
   - the exercises that are complete, and the first one that is not complete,
   - if the quiz is complete,
+  - if the lesson has a project (`isProjectCompleted` in `progress.json`), and if it is complete,
   - if the lesson is complete.
 - Get the title of each item: the first heading of its `theory.md` or `exercise.md`.
 
@@ -51,6 +52,7 @@ The student can do work after the last `/check-progress`. Find it in the current
 - **Theory topic:** the topic folder has files other than `theory.md`, `practice.md`, `practice-solution.md` and the `assets/` folder.
 - **Exercise:** the folder has student code. The verification file, `checklist.md`, the setup files, the `assets/` folder and an untouched starter file are not student code.
 - **Quiz:** at least one `**Your answer:**` line has an answer. Do not count the answer key.
+- **Project:** the `Project/` folder has files other than `project.md`, `acceptance-tests/`, `assets/` and the setup files that the "How to verify" section of `project.md` lists.
 
 If git is set up, also run `git status --porcelain -- Lessons/ Projects/`. Changed or new files show the latest work, also when it is not committed.
 
@@ -68,13 +70,14 @@ Use the first rule that matches:
 2. **There is no current lesson:**
    - If no lesson exists: run `/new-lesson`.
    - Otherwise: run `/select-lesson`. It selects the next lesson of the roadmap.
-3. **The current lesson has work that is not checked yet:** run `/check-progress`. Name the items with work.
+3. **The current lesson has work that is not checked yet:** run `/check-progress`. Name the items with work. If the only work is in the project, run `/check-project`.
 4. **The current lesson is not complete:** continue in the study order of the lesson. Give the path of the file to open:
    1. The first theory topic that is not complete: read `theory.md`, then do `practice.md`.
    2. Else, the first exercise that is not complete: read `exercise.md`.
    3. Else, the quiz: answer the questions in `quiz.md`.
+   4. Else, the project: read `Project/project.md`, and build the project in `Project/`.
 
-   Then say that `/check-progress` checks the work. Say that `/teacher <question>` helps if the user is blocked.
+   Then say that `/check-progress` checks the work, and `/check-project` checks the project. Say that `/teacher <question>` helps if the user is blocked.
 5. **The current lesson is complete:** find the next roadmap subsection, as `/select-lesson` does with no argument (see `../select-lesson/SKILL.md`, step 1.1). Only read. Do not change `state.json`.
    - If a lesson covers it: run `/select-lesson`. Name the lesson.
    - If no lesson covers it: run `/select-lesson`. It offers to create the lesson. Name the subsection (number and title).
@@ -91,6 +94,7 @@ Keep the report short. The user wants to start again quickly. Use this form:
   - Theory: `2/4` complete
   - Exercises: `3/8` complete
   - Quiz: complete or not complete
+  - Project: complete or not complete (only if the lesson has a project)
 - **Not checked yet:** the items with work that `/check-progress` did not check. Skip this line if there are none.
 - **Roadmap:** the number of complete subsections in `PROGRESS.md`, of the total, and the level (`BEGINNER`, `INTERMEDIATE` or `ADVANCED`) of the current lesson.
 - **Current project:** only if one is set.
