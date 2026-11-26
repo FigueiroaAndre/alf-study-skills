@@ -24,15 +24,21 @@ This file describes the folders and files that the commands in `commands/`, the 
 │       │   │   └── assets/    # Optional: images, HTML pages, sample files for the theory
 │       │   └── 2_<topic>/
 │       │       └── ...
-│       └── Exercises/
-│           ├── 1_<exercise_name>/
-│           │   ├── exercise.md
-│           │   ├── <verification file>  # e.g. a test file
-│           │   ├── <setup files>        # Optional, e.g. compose.yaml, seed.sql
-│           │   ├── assets/    # Optional: illustrations for exercise.md
-│           │   └── ...        # Optional starter file, then the student's code
-│           └── 2_<exercise_name>/
-│               └── ...
+│       ├── Exercises/
+│       │   ├── 1_<exercise_name>/
+│       │   │   ├── exercise.md
+│       │   │   ├── <verification file>  # e.g. a test file
+│       │   │   ├── <setup files>        # Optional, e.g. compose.yaml, seed.sql
+│       │   │   ├── assets/    # Optional: illustrations for exercise.md
+│       │   │   └── ...        # Optional starter file, then the student's code
+│       │   └── 2_<exercise_name>/
+│       │       └── ...
+│       └── Project/
+│           ├── project.md     # The project proposal
+│           ├── acceptance-tests/  # Optional: black-box tests that the student runs
+│           ├── <setup files>  # Optional, e.g. compose.yaml
+│           ├── assets/        # Optional: illustrations for project.md
+│           └── ...            # The student's code, written from scratch
 ├── Teacher/
 │   └── <NN>_<subject>/        # Optional. Support files that /teacher creates (diagrams, pages, setups to try)
 └── Projects/
@@ -44,23 +50,25 @@ This file describes the folders and files that the commands in `commands/`, the 
 
 ## Which command touches which file
 
-| File | `/bootstrap` | `/bootstrap-update` | `/new-lesson` | `/select-lesson` | `/check-progress` | `/commit` |
-| --- | --- | --- | --- | --- | --- | --- |
-| `CLAUDE.md` | **create** | **update** (add the missing sections and the language rule) | read | read | – | – |
-| `ROADMAP.md` | **create** (with the `roadmap-builder` agent) | **update** (headings only), or create | read | read | – | – |
-| `PROGRESS.md` | **create** | **update** (headings and checkboxes), or create | read | – | **update** (check items) | – |
-| `README.md` | **create** (from `skills/bootstrap/assets/README.md`, translated to the profile language) | **create / replace** | – | – | – | – |
-| `state.json` | **create** | **update** (format and sync) | read `lesson` (only to ask to select the new lesson) | **create / update** `lesson` | **update** `lesson` | – |
-| `Lessons/<NN>_<subject>/Theory/<N>_<topic>/theory.md` | – | – | **create** (with the `lesson-theory-writer` agent) | read (`**Covers:**` line) | read | – |
-| `Lessons/<NN>_<subject>/Theory/<N>_<topic>/practice.md` and `practice-solution.md` | – | – | **create** (with the `lesson-theory-writer` agent) | – | read (with the `lesson-checker` agent) | – |
-| `Lessons/<NN>_<subject>/Theory/<N>_<topic>/` (the student's practice files) | – | – | – | – | read (with the `lesson-checker` agent) | read (to find work in progress) |
-| `Lessons/<NN>_<subject>/quiz.md` | – | – | **create** (with the `lesson-quiz-writer` agent) | – | read | – |
-| `Lessons/<NN>_<subject>/progress.json` | – | **update** (format and missing entries) | **create** | read | **update** | read (to find progress commits) |
-| `Lessons/<NN>_<subject>/Exercises/<N>_<name>/exercise.md` and verification file | – | – | **create** (with the `lesson-exercise-writer` agent) | – | read | – |
-| `Projects/<project_name>/project_description.md` | – | – | – | – | – | – |
-| `Projects/<project_name>/progress.json` | – | **update** (format) | – | – | – | read (to find progress commits) |
+| File | `/bootstrap` | `/bootstrap-update` | `/new-lesson` | `/select-lesson` | `/check-progress` | `/check-project` | `/commit` |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `CLAUDE.md` | **create** | **update** (add the missing sections and the language rule) | read | read | – | read | – |
+| `ROADMAP.md` | **create** (with the `roadmap-builder` agent) | **update** (headings only), or create | read | read | – | read | – |
+| `PROGRESS.md` | **create** | **update** (headings and checkboxes), or create | read | – | **update** (check items) | **update** (check items when the lesson is complete) | – |
+| `README.md` | **create** (from `skills/bootstrap/assets/README.md`, translated to the profile language) | **create / replace** | – | – | – | – | – |
+| `state.json` | **create** | **update** (format and sync) | read `lesson` (only to ask to select the new lesson) | **create / update** `lesson` | **update** `lesson` | **update** `lesson` | – |
+| `Lessons/<NN>_<subject>/Theory/<N>_<topic>/theory.md` | – | – | **create** (with the `lesson-theory-writer` agent) | read (`**Covers:**` line) | read | read | – |
+| `Lessons/<NN>_<subject>/Theory/<N>_<topic>/practice.md` and `practice-solution.md` | – | – | **create** (with the `lesson-theory-writer` agent) | – | read (with the `lesson-checker` agent) | – | – |
+| `Lessons/<NN>_<subject>/Theory/<N>_<topic>/` (the student's practice files) | – | – | – | – | read (with the `lesson-checker` agent) | – | read (to find work in progress) |
+| `Lessons/<NN>_<subject>/quiz.md` | – | – | **create** (with the `lesson-quiz-writer` agent) | – | read | – | – |
+| `Lessons/<NN>_<subject>/progress.json` | – | **update** (format and missing entries) | **create** | read | **update** | **update** (`isProjectCompleted`, and `completed` when the lesson is complete) | read (to find progress commits) |
+| `Lessons/<NN>_<subject>/Exercises/<N>_<name>/exercise.md` and verification file | – | – | **create** (with the `lesson-exercise-writer` agent) | – | read | – | – |
+| `Lessons/<NN>_<subject>/Project/project.md` and `acceptance-tests/` | – | – | **create** (with the `lesson-project-writer` agent) | – | – | read (with the `lesson-project-checker` agent) | – |
+| `Lessons/<NN>_<subject>/Project/` (the student's code) | – | – | – | – | – | read (with the `lesson-project-checker` agent) | read (to find work in progress) |
+| `Projects/<project_name>/project_description.md` | – | – | – | – | – | – | – |
+| `Projects/<project_name>/progress.json` | – | **update** (format) | – | – | – | – | read (to find progress commits) |
 
-`/bootstrap-update` never changes the content of the lessons: the theory, practice, exercise and quiz files, and the student's files. It only changes the format of the files in the table, and it never removes progress.
+`/bootstrap-update` never changes the content of the lessons: the theory, practice, exercise, quiz and project files, and the student's files. It only changes the format of the files in the table, and it never removes progress.
 
 `/teacher` is not in the table, because it does not change these files. It only creates new support files in `Teacher/`, when they help. It reads `CLAUDE.md`, `ROADMAP.md`, `PROGRESS.md`, `state.json`, and the lesson and project files, to answer the user's questions and to find the lessons that the user did not study yet.
 
@@ -70,7 +78,9 @@ This file describes the folders and files that the commands in `commands/`, the 
 
 The check commands never change the student's code or the student's answers in `quiz.md`. They put temporary test files in the scratchpad directory, not in the study repository.
 
-`/check-progress` starts one `lesson-checker` agent for each theory topic and each exercise, and one agent for the whole quiz. The agents run in parallel and only read the files. `/check-progress` then updates `progress.json`, `state.json` and `PROGRESS.md`, and runs `/commit` to record the progress.
+`/check-progress` starts one `lesson-checker` agent for each theory topic and each exercise, and one agent for the whole quiz. The agents run in parallel and only read the files. `/check-progress` then updates `progress.json`, `state.json` and `PROGRESS.md`, and runs `/commit` to record the progress. It does not check the project of the lesson.
+
+`/check-project` starts one `lesson-project-checker` agent for the project of the current lesson. The agent only reads the files. `/check-project` then updates `isProjectCompleted` in `progress.json`, completes the lesson if all its items are complete (as `/check-progress` does), and runs `/commit`.
 
 ## Language of the files
 
@@ -271,6 +281,17 @@ The solutions of the two exercises in `practice.md`, with a short explanation. I
 </details>
 ```
 
+### `Project/`
+
+The project is the final exercise of the lesson. The student builds it **from scratch**, after the theory and the exercises. It practices the concepts of the lesson, and it can also use the concepts of earlier lessons. It is a small, usable program (e.g. a CLI tool or a small HTTP service) with a fixed interface, so an agent can verify its behavior. It takes a few hours, not days.
+
+- The `lesson-project-writer` agent writes it, at the same time as the quiz and the exercises. It gets the exercise plan, so the project does not repeat an exercise.
+- `project.md` is the proposal. The headings are in the language of the study profile, and the labels `UC<N>`, `R<N>` and `C<N>` stay as they are. It has these sections: `## Overview`, `## What you practice`, `## Use cases` (`UC1`, `UC2`, …), `## Features and requirements` (numbered `R1`, `R2`, …), `## Interface`, `## Concepts to apply` (numbered `C1`, `C2`, …), `## Constraints`, `## How to verify`, `## Hints` (high-level, in collapsed blocks), and an optional `## Stretch goals`. It has no solution.
+- `acceptance-tests/` is optional. The agent writes it when the project has a well-defined interface with exact examples. The tests are black-box: they run the program or call its interface, and they do not depend on the internal design. The agent runs them against a reference solution outside the study repository. `## How to verify` gives the commands.
+- The project can have setup files and an `assets/` folder, as the exercises do. The student does not edit them.
+- The student writes all other files in `Project/`.
+- `/check-project` checks the project with the `lesson-project-checker` agent. It runs the acceptance tests, checks each requirement by running the program, and checks each concept to apply by reading the code.
+
 ### `progress.json`
 
 ```json
@@ -284,7 +305,8 @@ The solutions of the two exercises in `practice.md`, with a short explanation. I
     { "name": "1_<first_exercise_name>", "completed": false },
     { "name": "2_<second_exercise_name>", "completed": false }
   ],
-  "isQuizCompleted": false
+  "isQuizCompleted": false,
+  "isProjectCompleted": false
 }
 ```
 
@@ -293,7 +315,9 @@ The solutions of the two exercises in `practice.md`, with a short explanation. I
 - `exercises[].name` is the exact exercise folder name.
 - `/check-progress` sets an exercise to `true` when the code is correct.
 - `/check-progress` sets `isQuizCompleted` to `true` when all questions have an answer, even if some answers are wrong.
-- `completed` becomes `true` when all theory topics, all exercises and the quiz are complete.
+- `/check-project` sets `isProjectCompleted` to `true` when every requirement (`R<N>`) of `project.md` is met and every concept to apply (`C<N>`) is applied. The stretch goals do not count.
+- A lesson with no `isProjectCompleted` key has no project (an older lesson).
+- `completed` becomes `true` when all theory topics, all exercises, the quiz and the project are complete.
 
 ### Support assets
 
@@ -303,7 +327,7 @@ The solutions of the two exercises in `practice.md`, with a short explanation. I
 - **`assets/` folders:** files that a Markdown file links, e.g. an HTML page and its screenshot. A theory topic, an exercise, and the quiz (in the lesson folder) can each have one. The student does not edit them.
 - **Setup files:** files at the root of an exercise folder that prepare what the exercise needs but does not teach, e.g. a `compose.yaml` with a database and a `seed.sql`. The `## Setup` section of `exercise.md` lists them and gives the commands.
 
-The check commands do not count the `assets/` folders and the setup files as the student's work.
+The check commands do not count the `assets/` folders, the setup files and the `acceptance-tests/` folder as the student's work.
 
 ## Teacher
 
@@ -311,7 +335,7 @@ The check commands do not count the `assets/` folders and the setup files as the
 
 ## Projects
 
-No skill creates or checks projects yet. This section describes the planned format. `bootstrap`, `select-lesson` and `commit` already use it.
+These projects are separate from the project of a lesson (`Lessons/<NN>_<subject>/Project/`). No skill creates or checks them yet. This section describes the planned format. `bootstrap`, `select-lesson` and `commit` already use it.
 
 ### Folder name: `Projects/<project_name>/`
 
