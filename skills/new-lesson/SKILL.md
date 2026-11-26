@@ -1,6 +1,6 @@
 ---
 name: new-lesson
-description: Create the next lesson of the study repository. Find the next ROADMAP.md subsection that has no lesson in Lessons/, or use the subject in the argument. Then create the lesson folder with one theory topic per roadmap bullet (one lesson-theory-writer agent), a quiz (lesson-quiz-writer agent), 4 to 6 planned exercises with test files (lesson-exercise-writer agents, in parallel), and progress.json. It does not change state.json: at the end, it asks if the user wants to select the new lesson with the select-lesson skill (with --select, it selects it without a question). Use when the user runs /new-lesson or wants a new lesson, and from the select-lesson skill.
+description: Create the next lesson of the study repository. Find the next ROADMAP.md subsection that has no lesson in Lessons/, or use the subject in the argument. Then create the lesson folder with one theory topic per roadmap bullet (one lesson-theory-writer agent), a quiz (lesson-quiz-writer agent), 4 to 6 planned exercises with test files (lesson-exercise-writer agents), a project proposal with optional acceptance tests (lesson-project-writer agent), and progress.json. The quiz, exercise and project agents run in parallel. It does not change state.json: at the end, it asks if the user wants to select the new lesson with the select-lesson skill (with --select, it selects it without a question). Use when the user runs /new-lesson or wants a new lesson, and from the select-lesson skill.
 argument-hint: [roadmap subsection number or title, or any subject] [--select]
 ---
 
@@ -55,7 +55,7 @@ Tell the user which lesson you picked, and why (next in the roadmap, or from the
 ## 3. Create the folders
 
 - Create `Lessons/<NN>_<subject>/`. `<NN>` is the next free two-digit number, from the folders in `Lessons/` (`01` if the folder is empty or missing). `<subject>` is a short `snake_case` name in English (e.g. `Lessons/03_records/`).
-- Create `Lessons/<NN>_<subject>/Theory/` and `Lessons/<NN>_<subject>/Exercises/`.
+- Create `Lessons/<NN>_<subject>/Theory/`, `Lessons/<NN>_<subject>/Exercises/` and `Lessons/<NN>_<subject>/Project/`.
 
 ## 4. Write the theory
 
@@ -83,9 +83,9 @@ After the agent finishes:
 - If the agent added assets, check that each file linked from the Markdown files exists, and that `assets/` has no unused file.
 - If a file is missing, or the agent reports a problem, start the agent again one time. In the prompt, list only the topics that are missing or have a problem, and say that the other topics already exist and must not change. If it fails again, stop and tell the user which topics are done.
 
-## 5. Write the quiz and the exercises
+## 5. Write the quiz, the exercises and the project
 
-The quiz and the exercises need only the theory. Do them at the same time.
+The quiz, the exercises and the project need only the theory. Do them at the same time. The project agent also needs the exercise plan, so it starts with the exercise agents.
 
 ### 5.1 Start the quiz agent
 
@@ -133,11 +133,11 @@ The exercise agents run at the same time, and they cannot see each other's work.
 
 If no exercise needs a setup, write "Shared setup: none".
 
-### 5.3 Start the exercise agents
+### 5.3 Start the exercise agents and the project agent
 
-Start one `lesson-exercise-writer` agent for each exercise with the Agent tool, **all at the same time** (in one message).
+Start one `lesson-exercise-writer` agent for each exercise, and one `lesson-project-writer` agent, with the Agent tool, **all at the same time** (in one message).
 
-Prompt for each agent:
+Prompt for each exercise agent:
 
 ```
 Write exercise <N> of <total> for the study repository at <absolute path of the current working directory>.
@@ -157,7 +157,19 @@ Full exercise plan, in order:
 ...
 ```
 
-After all the agents finish:
+Prompt for the project agent:
+
+```
+Write the project proposal of a lesson for the study repository at <absolute path of the current working directory>.
+Lesson folder: Lessons/<NN>_<subject>
+Project folder: Lessons/<NN>_<subject>/Project
+Support assets guide: <support assets guide>
+Exercise plan of the lesson, in order (the project must not repeat an exercise):
+<N>_<exercise_name>: <title> — <what it asks>
+...
+```
+
+After all the exercise agents finish:
 
 - Check that `exercise.md` and at least one verification file exist in each exercise folder.
 - If the exercise has the shared setup, check that the setup files exist, that they are the same as the files of the shared setup, and that `exercise.md` has a `## Setup` section. Check that each file linked from `exercise.md` exists.
@@ -165,7 +177,9 @@ After all the agents finish:
 - Check that the exercises follow the shared conventions: the same form of verification file and the same command.
 - If a check fails, start again only the agents of the exercises that failed, one time, with the problem in the prompt. You can start them at the same time. If one fails again, stop and tell the user which exercises are done.
 
-## 6. Check the quiz
+## 6. Check the quiz and the project
+
+### 6.1 The quiz
 
 Wait for the `lesson-quiz-writer` agent to finish. Then check:
 
@@ -175,12 +189,25 @@ Wait for the `lesson-quiz-writer` agent to finish. Then check:
 
 If a check fails, or the agent reports a problem, start the agent again one time with the problem in the prompt. If it fails again, stop and tell the user what is done.
 
+### 6.2 The project
+
+Wait for the `lesson-project-writer` agent to finish. Then check:
+
+- `Lessons/<NN>_<subject>/Project/project.md` exists. It has the sections of the proposal: use cases, features and requirements, interface, concepts to apply, and how to verify. The headings are in the language of the study profile.
+- The requirements are numbered `R1`, `R2`, … and the concepts to apply are numbered `C1`, `C2`, …, with no gaps.
+- `Project/` has no solution. It has only `project.md`, the optional `acceptance-tests/` and `assets/` folders, and the optional setup files that "How to verify" lists.
+- If `acceptance-tests/` exists, "How to verify" gives the command that runs the tests, and the agent reports that the tests passed against its reference solution and failed clearly with no solution.
+- Each file that `project.md` links exists.
+
+If a check fails, or the agent reports a problem, start the agent again one time with the problem in the prompt. If it fails again, remove the `Project/` folder, do not add `isProjectCompleted` to `progress.json` in step 7, and tell the user that the lesson has no project.
+
 ## 7. Write `progress.json`
 
 Create `Lessons/<NN>_<subject>/progress.json`. All `completed` values are `false`.
 
 - Add one entry in `theory` for each folder in `Theory/`, in order. `name` is the exact folder name.
 - Add one entry in `exercises` for each folder in `Exercises/`, in order. `name` is the exact folder name.
+- Add `isProjectCompleted` only if the lesson has a project (`Project/project.md`).
 
 ```json
 {
@@ -193,25 +220,28 @@ Create `Lessons/<NN>_<subject>/progress.json`. All `completed` values are `false
     { "name": "1_<first_exercise_name>", "completed": false },
     { "name": "2_<second_exercise_name>", "completed": false }
   ],
-  "isQuizCompleted": false
+  "isQuizCompleted": false,
+  "isProjectCompleted": false
 }
 ```
 
 The rules for the values:
 
 - A theory topic is complete when the student did all the exercises in its `practice.md` and the results are correct. The student did the activities of the topic, so the topic counts as studied.
-- The lesson is complete (`completed: true`) when all theory topics, all exercises and the quiz are complete.
+- The project is complete when `/check-project` finds that it meets all the requirements and applies all the concepts of `project.md`.
+- The lesson is complete (`completed: true`) when all theory topics, all exercises, the quiz and the project are complete. A lesson with no `isProjectCompleted` key has no project.
 
 Do not change `state.json`. Step 10 offers to select the new lesson.
 
 ## 8. Verify
 
-- The lesson folder has `Theory/`, `Exercises/`, `quiz.md` and `progress.json`.
+- The lesson folder has `Theory/`, `Exercises/`, `quiz.md` and `progress.json`. It has `Project/`, unless step 6.2 removed it.
 - `Theory/` has one folder for each planned topic. Each folder has `theory.md`, `practice.md` and `practice-solution.md`. `practice.md` has no solutions. Each `theory.md` has the same `**Covers:**` line on its second line.
 - Each exercise folder has `exercise.md` and a verification file. No exercise folder has a solution.
+- If the lesson has a project, `Project/` has `project.md`, and no solution or reference code.
 - Every asset file that a Markdown file links exists, and every file in an `assets/` folder is linked. No service or tool wrote files (data, logs, build output) into the lesson folder.
 - `quiz.md` has 10 questions or fewer. The quiz agent ran the code snippets, and they give the results that the answer key says. Run a snippet if the agent could not run it.
-- `progress.json` lists every theory folder and every exercise folder. `progress.json` is valid JSON.
+- `progress.json` lists every theory folder and every exercise folder, and has `isProjectCompleted` if the lesson has a project. `progress.json` is valid JSON.
 - Remove the temporary directory of the shared setup, if you made one.
 - Do not edit `ROADMAP.md`, `PROGRESS.md` or `state.json`. `/check-progress` checks the `PROGRESS.md` items when the lesson is complete.
 
@@ -225,6 +255,7 @@ Reply with:
 - The setup that the exercises need, if any, and the tools that it requires (e.g. "exercises 3 to 5 use Docker Compose with PostgreSQL").
 - The assets that the agents could not check, if any (e.g. no headless browser for a screenshot, or no Docker to run a service).
 - The number of quiz questions.
+- The project: its title, one sentence about what it does, the number of requirements and concepts to apply, and the command that runs the acceptance tests (or "no acceptance tests"). Tell the user that `/check-project` checks the project.
 
 ## 10. Offer to select the new lesson
 
@@ -235,6 +266,6 @@ Otherwise:
 - Read `state.json`. If `lesson.current` is set and its folder exists, read the `progress.json` of that lesson.
 - Ask the user (with the question tool) if they want to select the new lesson as the current lesson. Offer "Select the new lesson" and "Keep the current lesson".
   - In the question, name the current lesson, or say that there is no current lesson.
-  - If the current lesson is not complete (`completed: false` in its `progress.json`), say this in the question. Say what is not done (theory topics, exercises, quiz). Tell the user that its progress stays in its `progress.json`.
+  - If the current lesson is not complete (`completed: false` in its `progress.json`), say this in the question. Say what is not done (theory topics, exercises, quiz, project). Tell the user that its progress stays in its `progress.json`.
 - **"Select the new lesson":** invoke the `select-lesson` skill with the Skill tool, with the arguments `Lessons/<NN>_<subject> --yes`. `--yes` tells it that the user already confirmed the change.
 - **"Keep the current lesson"** (or no answer): do not change `state.json`. Tell the user that they can run `/select-lesson Lessons/<NN>_<subject>` later to select the new lesson.

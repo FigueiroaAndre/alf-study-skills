@@ -1,6 +1,6 @@
 # Support assets and visual aids
 
-This guide tells you when and how to add support to the text of a lesson: diagrams, tables, and asset files (HTML pages, screenshots, Docker Compose files, seed data, sample files). The `new-lesson` skill and its agents (`lesson-theory-writer`, `lesson-exercise-writer`, `lesson-quiz-writer`) follow it.
+This guide tells you when and how to add support to the text of a lesson: diagrams, tables, and asset files (HTML pages, screenshots, Docker Compose files, seed data, sample files). The `new-lesson` skill and its agents (`lesson-theory-writer`, `lesson-exercise-writer`, `lesson-quiz-writer`, `lesson-project-writer`) follow it.
 
 ## The main rule: add an aid only when it helps
 
@@ -36,13 +36,15 @@ All paths are relative to the lesson folder `Lessons/<NN>_<subject>/`.
 | `exercise.md`, as an illustration (e.g. the expected look) | `Exercises/<N>_<name>/assets/` | `assets/expected_result.png` |
 | An exercise, as setup that the student runs | `Exercises/<N>_<name>/` (the root of the exercise folder) | `compose.yaml`, `seed.sql`, `.env.example` |
 | `quiz.md` | `assets/` (in the lesson folder) | `assets/quiz_4_layout.png` |
+| `project.md`, as an illustration | `Project/assets/` | `assets/use_case_flow.png` |
+| The project, as setup that the student runs | `Project/` (the root of the project folder) | `compose.yaml`, `seed.sql` |
 
 Rules:
 
 - Use short `snake_case` file names in English.
 - Link each asset from the Markdown file with a relative path, e.g. `![Flexbox row](assets/flexbox_row.png)` or `[open the page](assets/flexbox_row.html)`.
 - Every asset must be used by a Markdown file. Do not leave unused files.
-- The student never writes in an `assets/` folder. The `lesson-checker` agent and the `check-progress` skill do not count these files as student work.
+- The student never writes in an `assets/` folder. The check agents and skills do not count these files as student work.
 - Put only the final files in the study repository. Do all the work (screenshots, tests, container runs) in a temporary directory outside the study repository.
 
 ## Mermaid diagrams and tables
