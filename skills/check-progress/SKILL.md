@@ -1,6 +1,6 @@
 ---
 name: check-progress
-description: Check the student's work on the current lesson of the study repository (the practice of each theory topic, the exercises, and the quiz), give feedback, and update progress.json, state.json and PROGRESS.md. It starts one lesson-checker agent for each theory topic and each exercise, and one for the whole quiz, in parallel. At the end, it commits the progress with the commit skill. Use when the user runs /check-progress or wants their lesson work checked.
+description: Check the student's work on the current lesson of the study repository (the practice of each theory topic, the exercises, and the quiz), give feedback, and update progress.json, state.json and PROGRESS.md. It starts one lesson-checker agent for each theory topic and each exercise, and one for the whole quiz, in parallel. It does not check the lesson project: the check-project skill does that. At the end, it commits the progress with the commit skill. Use when the user runs /check-progress or wants their lesson work checked.
 argument-hint: [optional: "show solution for <item>" or a similar explicit request]
 ---
 
@@ -10,7 +10,7 @@ Check the student's work on the **current lesson** and update the progress. All 
 
 - Read `CLAUDE.md`. Use the language of the study profile when you talk to the user, and follow the language rule. If there is no study profile, tell the user to run `/bootstrap` and stop.
 - Read `state.json`. If `lesson.current` is `null` or missing, or its folder does not exist, tell the user that there is no current lesson. Tell them to run `/select-lesson` or `/new-lesson`, and stop.
-- Read `<lesson.current>/progress.json`. If the file has no `theory` list (an older lesson), the lesson has no theory topics to check. Do not add the list.
+- Read `<lesson.current>/progress.json`. If the file has no `theory` list (an older lesson), the lesson has no theory topics to check. Do not add the list. If the file has no `isProjectCompleted` key, the lesson has no project. Do not add the key.
 - If `$ARGUMENTS` asks for the solution of an item, remember which item. Also do this when the user asks for it in this conversation.
 
 ### Re-sync `state.json`
@@ -18,13 +18,16 @@ Check the student's work on the **current lesson** and update the progress. All 
 `progress.json` is the source of truth. Do this before anything else, also when there is nothing to check:
 
 - If `completed` in `progress.json` is different from `lesson.completed` in `state.json`, set `lesson.completed` to the value in `progress.json`. Tell the user about the fix.
-- If `completed` in `progress.json` is `false`, but all theory topics, all exercises and the quiz are complete, do step 4 (lesson completion).
+- If `completed` in `progress.json` is `false`, but all the items of the lesson are complete, do step 4 (lesson completion).
+
+The items of the lesson are: all theory topics, all exercises, the quiz, and the project (only if `progress.json` has `isProjectCompleted`).
 
 ### Choose what to check
 
 - Check only the theory topics and the exercises with `"completed": false`. List the completed ones as done before.
 - Check the quiz only if `isQuizCompleted` is `false`.
-- If all items are complete, say so (after the re-sync), and go to step 6.
+- Do not check the project. The `check-project` skill checks it.
+- If all theory topics, all exercises and the quiz are complete, say so (after the re-sync). If the project is not complete, tell the user to run `/check-project`. Go to step 6.
 
 ## 1. Find what is not answered
 
@@ -78,7 +81,7 @@ Never change a value from `true` to `false`. Use Edit, and keep the structure an
 
 ## 4. Lesson completion
 
-If all theory topics, all exercises and the quiz are now complete:
+If all the items of the lesson (see step 0) are now complete:
 
 - Set `completed` to `true` in `progress.json`.
 - Set `lesson.completed` to `true` in `state.json`. Do not change other keys. Check that `state.json` is valid JSON.
@@ -103,6 +106,7 @@ Show the feedback of each agent, grouped by item type, in this order: theory top
 - **Theory:** ✅ complete now · ❌ wrong · ⚠️ not answered · ✔️ complete before
 - **Exercises:** ✅ complete now · ❌ wrong · ⚠️ not answered · ✔️ complete before
 - **Quiz:** the score on the answered questions, the numbers of the questions that are not answered, and if the quiz is now complete
+- **Project:** complete or not complete (only if the lesson has a project). If it is not complete, say that `/check-project` checks it
 - **Next step:** what the student does next
 
 ## 6. Commit the progress
