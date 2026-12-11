@@ -12,14 +12,16 @@ Create a new lesson in the study repository. All paths below are relative to the
 - Read `ROADMAP.md`. If it is missing and `$ARGUMENTS` is empty, tell the user to run `/bootstrap` and stop.
 - Read `PROGRESS.md` if it exists. The checked items show what the user already studied.
 - List the folders in `Lessons/`. For each lesson folder, find which roadmap subsection it covers:
-  - Read the `**Covers:**` line of `Lessons/<lesson>/Theory/1_*/theory.md`.
-  - For an older lesson with no `Theory/` folder, read the `**Covers:**` line of `Lessons/<lesson>/theory.md`.
-  - If no file has a `**Covers:**` line, match the folder name to the closest roadmap subsection title. If no subsection matches, the lesson covers nothing.
-  - `**Covers:** none` means that the lesson is not in the roadmap.
+  - Read the `<meta name="covers">` tag of `Lessons/<lesson>/Theory/1_*/theory.html`.
+  - For an older lesson with Markdown files, read the `**Covers:**` line of `Lessons/<lesson>/Theory/1_*/theory.md`, or of `Lessons/<lesson>/theory.md` if there is no `Theory/` folder.
+  - If no file says what the lesson covers, match the folder name to the closest roadmap subsection title. If no subsection matches, the lesson covers nothing.
+  - The value `none` means that the lesson is not in the roadmap.
 
 If `$ARGUMENTS` contains `--select`, remove it from the arguments and remember it. It means that the user already chose to select the new lesson (the `select-lesson` skill sends it). Step 10 uses it.
 
 Write all study files in the language of the study profile, and follow the language rule in `CLAUDE.md`. Use the same language when you talk to the user.
+
+Read [references/html-pages.md](references/html-pages.md) in the folder of this skill. It tells how to write the HTML pages of the lesson. The agents use it too: give them the **absolute path** of this file in their prompts (`<lesson pages guide>` below).
 
 Read [references/support-assets.md](references/support-assets.md) in the folder of this skill. It tells when and how to add diagrams, tables, and asset files (HTML pages, screenshots, Docker Compose files, seed data). Its main rule: add an aid only when it helps the student more than text does. You use it for the exercise plan. The agents use it too: give them the **absolute path** of this file in their prompts (`<support assets guide>` below).
 
@@ -56,6 +58,7 @@ Tell the user which lesson you picked, and why (next in the roadmap, or from the
 
 - Create `Lessons/<NN>_<subject>/`. `<NN>` is the next free two-digit number, from the folders in `Lessons/` (`01` if the folder is empty or missing). `<subject>` is a short `snake_case` name in English (e.g. `Lessons/03_records/`).
 - Create `Lessons/<NN>_<subject>/Theory/`, `Lessons/<NN>_<subject>/Exercises/` and `Lessons/<NN>_<subject>/Project/`.
+- Copy `assets/lesson.css` and `assets/lesson.js` from the folder of this skill to the `page-assets/` folder in the root of the study repository. Replace the files that exist: they are the shared style of all the lesson pages.
 
 ## 4. Write the theory
 
@@ -66,8 +69,9 @@ Prompt for the agent:
 ```
 Write the theory topics of a lesson for the study repository at <absolute path of the current working directory>.
 Lesson folder: Lessons/<NN>_<subject>
+Lesson pages guide: <lesson pages guide>
 Support assets guide: <support assets guide>
-Covers line: **Covers:** PROGRESS.md <number> <subsection title>   (or: **Covers:** none)
+Covers value: PROGRESS.md <number> <subsection title>   (or: none)
 Roadmap subsection (all bullets, for context):
 <the full text of the subsection, including the Practice bullet>
 Topics to write, in order:
@@ -79,8 +83,8 @@ Topics to write, in order:
 
 After the agent finishes:
 
-- Check that `theory.md`, `practice.md` and `practice-solution.md` exist in each topic folder.
-- If the agent added assets, check that each file linked from the Markdown files exists, and that `assets/` has no unused file.
+- Check that `theory.html`, `practice.html` and `practice-solution.html` exist in each topic folder.
+- If the agent added assets, check that each file linked from the pages exists, and that `assets/` has no unused file.
 - If a file is missing, or the agent reports a problem, start the agent again one time. In the prompt, list only the topics that are missing or have a problem, and say that the other topics already exist and must not change. If it fails again, stop and tell the user which topics are done.
 
 ## 5. Write the quiz, the exercises and the project
@@ -94,12 +98,13 @@ Start the `lesson-quiz-writer` agent with the Agent tool. Do not wait for it. Co
 ```
 Write the quiz of a lesson for the study repository at <absolute path of the current working directory>.
 Lesson folder: Lessons/<NN>_<subject>
+Lesson pages guide: <lesson pages guide>
 Support assets guide: <support assets guide>
 ```
 
 ### 5.2 Plan the exercises
 
-Read all the `theory.md` files of the lesson. Then plan **up to 6** exercises, in order of difficulty. Usually plan 4 to 6. Plan fewer only if the subject is very small. Do not add exercises only to have more.
+Read all the `theory.html` files of the lesson. Then plan **up to 6** exercises, in order of difficulty. Usually plan 4 to 6. Plan fewer only if the subject is very small. Do not add exercises only to have more.
 
 - The first exercises are small and guided. They practice one idea each.
 - The later exercises combine ideas from more topics. They are more open.
@@ -117,11 +122,11 @@ The exercise agents run at the same time, and they cannot see each other's work.
 - what it adds to the exercise before it (for exercise 1: "first exercise"),
 - what it must not include, because a later exercise practices it (or "nothing"),
 - the setup: "shared setup", or "none". Most exercises need no setup.
+- the given code: "none", or what code the student gets and why. The default is "none": the student creates all the files of the solution, with the boilerplate. Give code only if it is outside the goal of the exercise, or if the goal is to change existing code.
 
 **Shared conventions**, for all the exercises:
 
 - the form of the verification file (e.g. "a Python file with `unittest`, named `test_<exercise_name>.py`"),
-- the starter file convention (e.g. "`<exercise_name>.py` with the function signatures and `TODO` markers"), or "no starter file",
 - the command that runs the verification, from the exercise folder,
 - the output format of the verification (one line for each check, a summary, a non-zero exit code on failure).
 
@@ -149,6 +154,8 @@ What it asks: <the sentences from the plan>
 What it adds to the exercise before it: <from the plan>
 What it must not include: <from the plan>
 Setup: <shared setup: the absolute path of the temporary directory with the setup files, and the list of the files; or none>
+Given code: <from the plan>
+Lesson pages guide: <lesson pages guide>
 Support assets guide: <support assets guide>
 Shared conventions:
 <the shared conventions from the plan>
@@ -163,6 +170,7 @@ Prompt for the project agent:
 Write the project proposal of a lesson for the study repository at <absolute path of the current working directory>.
 Lesson folder: Lessons/<NN>_<subject>
 Project folder: Lessons/<NN>_<subject>/Project
+Lesson pages guide: <lesson pages guide>
 Support assets guide: <support assets guide>
 Exercise plan of the lesson, in order (the project must not repeat an exercise):
 <N>_<exercise_name>: <title> — <what it asks>
@@ -171,9 +179,10 @@ Exercise plan of the lesson, in order (the project must not repeat an exercise):
 
 After all the exercise agents finish:
 
-- Check that `exercise.md` and at least one verification file exist in each exercise folder.
-- If the exercise has the shared setup, check that the setup files exist, that they are the same as the files of the shared setup, and that `exercise.md` has a `## Setup` section. Check that each file linked from `exercise.md` exists.
-- Check that each agent ran the verification against a correct solution and that it passed, and that the starter (or no solution) fails clearly. The agents report this.
+- Check that `exercise.html` and at least one verification file exist in each exercise folder.
+- If the exercise has the shared setup, check that the setup files exist, that they are the same as the files of the shared setup, and that `exercise.html` has a "Setup" section. Check that each file linked from `exercise.html` exists.
+- Check that each agent ran the verification against a correct solution and that it passed, and that no solution and a partial solution fail clearly. The agents report this.
+- Check that no exercise folder has code that the plan does not give, e.g. a file with signatures or `TODO` markers.
 - Check that the exercises follow the shared conventions: the same form of verification file and the same command.
 - If a check fails, start again only the agents of the exercises that failed, one time, with the problem in the prompt. You can start them at the same time. If one fails again, stop and tell the user which exercises are done.
 
@@ -183,9 +192,9 @@ After all the exercise agents finish:
 
 Wait for the `lesson-quiz-writer` agent to finish. Then check:
 
-- `Lessons/<NN>_<subject>/quiz.md` exists, and it has 10 questions or fewer.
-- Each question has a `**Your answer:**` line, and the answer key is at the end in a collapsed `Answer key` block.
-- Each asset file that `quiz.md` links exists in `Lessons/<NN>_<subject>/assets/`.
+- `quiz.html`, `quiz-answers.md` and `quiz-key.md` exist in `Lessons/<NN>_<subject>/`. They have the same questions, 10 or fewer.
+- Each question has an empty `**Your answer:**` marker in `quiz-answers.md` and an answer in `quiz-key.md`. `quiz.html` does not have the answers.
+- Each asset file that `quiz.html` links exists in `Lessons/<NN>_<subject>/assets/`.
 
 If a check fails, or the agent reports a problem, start the agent again one time with the problem in the prompt. If it fails again, stop and tell the user what is done.
 
@@ -193,21 +202,34 @@ If a check fails, or the agent reports a problem, start the agent again one time
 
 Wait for the `lesson-project-writer` agent to finish. Then check:
 
-- `Lessons/<NN>_<subject>/Project/project.md` exists. It has the sections of the proposal: use cases, features and requirements, interface, concepts to apply, and how to verify. The headings are in the language of the study profile.
+- `Lessons/<NN>_<subject>/Project/project.html` exists. It has the sections of the proposal: use cases, features and requirements, interface, concepts to apply, and how to verify. The headings are in the language of the study profile.
 - The requirements are numbered `R1`, `R2`, … and the concepts to apply are numbered `C1`, `C2`, …, with no gaps.
-- `Project/` has no solution. It has only `project.md`, the optional `acceptance-tests/` and `assets/` folders, and the optional setup files that "How to verify" lists.
+- `Project/` has no solution. It has only `project.html`, the optional `acceptance-tests/` and `assets/` folders, and the optional setup files that "How to verify" lists.
 - If `acceptance-tests/` exists, "How to verify" gives the command that runs the tests, and the agent reports that the tests passed against its reference solution and failed clearly with no solution.
-- Each file that `project.md` links exists.
+- Each file that `project.html` links exists.
 
 If a check fails, or the agent reports a problem, start the agent again one time with the problem in the prompt. If it fails again, remove the `Project/` folder, do not add `isProjectCompleted` to `progress.json` in step 7, and tell the user that the lesson has no project.
 
-## 7. Write `progress.json`
+## 7. Write `index.html` and `progress.json`
+
+### 7.1 `index.html`
+
+Create `Lessons/<NN>_<subject>/index.html`, as "The start page" in the lesson pages guide says. It is the start page of the lesson: the title, one or two sentences about the lesson, and the links in study order. Keep it short.
+
+1. **Theory:** for each topic, a link to `theory.html` and a link to `practice.html`.
+2. **Exercises:** a link to each `exercise.html`.
+3. **Quiz:** a link to `quiz.html`.
+4. **Project:** a link to `project.html`, if the lesson has a project.
+
+Give each item the status "Not started".
+
+### 7.2 `progress.json`
 
 Create `Lessons/<NN>_<subject>/progress.json`. All `completed` values are `false`.
 
 - Add one entry in `theory` for each folder in `Theory/`, in order. `name` is the exact folder name.
 - Add one entry in `exercises` for each folder in `Exercises/`, in order. `name` is the exact folder name.
-- Add `isProjectCompleted` only if the lesson has a project (`Project/project.md`).
+- Add `isProjectCompleted` only if the lesson has a project (`Project/project.html`).
 
 ```json
 {
@@ -227,20 +249,25 @@ Create `Lessons/<NN>_<subject>/progress.json`. All `completed` values are `false
 
 The rules for the values:
 
-- A theory topic is complete when the student did all the exercises in its `practice.md` and the results are correct. The student did the activities of the topic, so the topic counts as studied.
-- The project is complete when `/check-project` finds that it meets all the requirements and applies all the concepts of `project.md`.
+- A theory topic is complete when the student did all the exercises in its `practice.html` and the results are correct. The student did the activities of the topic, so the topic counts as studied.
+- The project is complete when `/check-project` finds that it meets all the requirements and applies all the concepts of `project.html`.
 - The lesson is complete (`completed: true`) when all theory topics, all exercises, the quiz and the project are complete. A lesson with no `isProjectCompleted` key has no project.
 
 Do not change `state.json`. Step 10 offers to select the new lesson.
 
+### 7.3 The home page
+
+Build the home page of the study repository, as "The home page" in the lesson pages guide says.
+
 ## 8. Verify
 
-- The lesson folder has `Theory/`, `Exercises/`, `quiz.md` and `progress.json`. It has `Project/`, unless step 6.2 removed it.
-- `Theory/` has one folder for each planned topic. Each folder has `theory.md`, `practice.md` and `practice-solution.md`. `practice.md` has no solutions. Each `theory.md` has the same `**Covers:**` line on its second line.
-- Each exercise folder has `exercise.md` and a verification file. No exercise folder has a solution.
-- If the lesson has a project, `Project/` has `project.md`, and no solution or reference code.
-- Every asset file that a Markdown file links exists, and every file in an `assets/` folder is linked. No service or tool wrote files (data, logs, build output) into the lesson folder.
-- `quiz.md` has 10 questions or fewer. The quiz agent ran the code snippets, and they give the results that the answer key says. Run a snippet if the agent could not run it.
+- The lesson folder has `Theory/`, `Exercises/`, `index.html`, `quiz.html`, `quiz-answers.md`, `quiz-key.md` and `progress.json`. It has `Project/`, unless step 6.2 removed it.
+- `Theory/` has one folder for each planned topic. Each folder has `theory.html`, `practice.html` and `practice-solution.html`. `practice.html` has no solutions. Each `theory.html` has the same `<meta name="covers">` value.
+- Each exercise folder has `exercise.html` and a verification file. No exercise folder has a solution.
+- If the lesson has a project, `Project/` has `project.html`, and no solution or reference code.
+- Run `python3 <folder of this skill>/scripts/check_pages.py --strict Lessons/<NN>_<subject>`. Fix small errors yourself (an escaped character, a tag, a link). If Python is not available, say so in the report.
+- Every asset file that a page links exists, and every file in an `assets/` folder is linked. No service or tool wrote files (data, logs, build output) into the lesson folder.
+- `quiz.html` has 10 questions or fewer. The quiz agent ran the code snippets, and they give the results that the answer key says. Run a snippet if the agent could not run it.
 - `progress.json` lists every theory folder and every exercise folder, and has `isProjectCompleted` if the lesson has a project. `progress.json` is valid JSON.
 - Remove the temporary directory of the shared setup, if you made one.
 - Do not edit `ROADMAP.md`, `PROGRESS.md` or `state.json`. `/check-progress` checks the `PROGRESS.md` items when the lesson is complete.
@@ -249,7 +276,7 @@ Do not change `state.json`. Step 10 offers to select the new lesson.
 
 Reply with:
 
-- The lesson path, and what it covers (roadmap subsection or custom subject).
+- The path of the start page (`Lessons/<NN>_<subject>/index.html`, to open in a browser), and that the home page (`index.html` in the root) links it. Also say what the lesson covers (roadmap subsection or custom subject).
 - The theory topics, in order.
 - The exercises, in order, and the command that runs the verification of each one.
 - The setup that the exercises need, if any, and the tools that it requires (e.g. "exercises 3 to 5 use Docker Compose with PostgreSQL").

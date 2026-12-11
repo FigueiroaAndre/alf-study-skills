@@ -14,7 +14,8 @@ This skill only reads. It never changes a file, it never commits, and it never s
 - If there is no study profile, tell the user to run `/bootstrap`, and stop.
 - Read `state.json`, if it exists. If it has the study profile, or its keys are not in camelCase, the repository uses an older structure. Note it for step 3.
 - Read `ROADMAP.md` and `PROGRESS.md`, if they exist.
-- List the folders in `Lessons/`. For each lesson folder, read its `progress.json`, and find the roadmap subsection that it covers: the `**Covers:**` line of `Theory/1_*/theory.md` (or of `theory.md` for an older lesson with no `Theory/` folder).
+- The lesson pages are HTML files. A lesson from an older version has Markdown files with the same names (e.g. `theory.md` and not `theory.html`). Read them in the same way. In an older lesson, the quiz is one file, `quiz.md`, with the questions, the answers and the answer key.
+- List the folders in `Lessons/`. For each lesson folder, read its `progress.json`, and find the roadmap subsection that it covers: the `<meta name="covers">` tag of `Theory/1_*/theory.html` (or the `**Covers:**` line of `Theory/1_*/theory.md` or `theory.md` in an older lesson).
 
 ## 1. Find the latest progress
 
@@ -43,16 +44,16 @@ If there are no progress commits, or there is no git, use only `progress.json`.
   - if the quiz is complete,
   - if the lesson has a project (`isProjectCompleted` in `progress.json`), and if it is complete,
   - if the lesson is complete.
-- Get the title of each item: the first heading of its `theory.md` or `exercise.md`.
+- Get the title of each item: the first heading of its `theory.html` or `exercise.html`.
 
 ### Work that is not checked yet
 
 The student can do work after the last `/check-progress`. Find it in the current lesson, for each item that is **not complete** in `progress.json`. Use the same rules as `/check-progress` (see `../check-progress/SKILL.md`, relative to the folder of this skill):
 
-- **Theory topic:** the topic folder has files other than `theory.md`, `practice.md`, `practice-solution.md` and the `assets/` folder.
-- **Exercise:** the folder has student code. The verification file, `checklist.md`, the setup files, the `assets/` folder and an untouched starter file are not student code.
-- **Quiz:** at least one `**Your answer:**` line has an answer. Do not count the answer key.
-- **Project:** the `Project/` folder has files other than `project.md`, `acceptance-tests/`, `assets/` and the setup files that the "How to verify" section of `project.md` lists.
+- **Theory topic:** the topic folder has files other than `theory.html`, `practice.html`, `practice-solution.html` and the `assets/` folder.
+- **Exercise:** the folder has student code. The verification file, `checklist.html`, the setup files, the `assets/` folder and an untouched starter file are not student code.
+- **Quiz:** at least one `**Your answer:**` marker in `quiz-answers.md` has an answer. Do not count the answer key.
+- **Project:** the `Project/` folder has files other than `project.html`, `acceptance-tests/`, `assets/` and the setup files that the "How to verify" section of `project.html` lists.
 
 If git is set up, also run `git status --porcelain -- Lessons/ Projects/`. Changed or new files show the latest work, also when it is not committed.
 
@@ -72,10 +73,10 @@ Use the first rule that matches:
    - Otherwise: run `/select-lesson`. It selects the next lesson of the roadmap.
 3. **The current lesson has work that is not checked yet:** run `/check-progress`. Name the items with work. If the only work is in the project, run `/check-project`.
 4. **The current lesson is not complete:** continue in the study order of the lesson. Give the path of the file to open:
-   1. The first theory topic that is not complete: read `theory.md`, then do `practice.md`.
-   2. Else, the first exercise that is not complete: read `exercise.md`.
-   3. Else, the quiz: answer the questions in `quiz.md`.
-   4. Else, the project: read `Project/project.md`, and build the project in `Project/`.
+   1. The first theory topic that is not complete: read `theory.html`, then do `practice.html`.
+   2. Else, the first exercise that is not complete: read `exercise.html`.
+   3. Else, the quiz: read `quiz.html`, and write the answers in `quiz-answers.md`.
+   4. Else, the project: read `Project/project.html`, and build the project in `Project/`.
 
    Then say that `/check-progress` checks the work, and `/check-project` checks the project. Say that `/teacher <question>` helps if the user is blocked.
 5. **The current lesson is complete:** find the next roadmap subsection, as `/select-lesson` does with no argument (see `../select-lesson/SKILL.md`, step 1.1). Only read. Do not change `state.json`.
@@ -102,4 +103,4 @@ Keep the report short. The user wants to start again quickly. Use this form:
 
 If the last progress is more than 14 days ago, add one sentence before the next step: the subject of the current lesson, and the title of the last item that the user completed. This helps the user to remember. Do not add a review of the theory.
 
-Do not show the content of `practice-solution.md`, of the quiz answer key, or of other solutions.
+Do not show the content of `practice-solution.html`, of the quiz answer key (`quiz-key.md`), or of other solutions.

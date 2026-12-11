@@ -285,10 +285,14 @@ For other languages, translate the file to the language and variant of the study
 - Translate all the text: headings, paragraphs, lists, table cells, and the text in quotes (e.g. the examples of teaching preferences).
 - Do not translate technical terms (e.g. "commit", "theory", "quiz" can stay in English if the field uses them).
 - Do not change the content of code blocks, commands, skill names (e.g. `/new-lesson`), and the commit template. One exception: translate the `#` comments in the folder tree.
-- Do not translate the names of files and folders. The folder structure of the study repository is always in English, in all languages. Keep each name exactly as it is in the source: in code blocks, in tables, in backticks, and in the text. This includes all the names in the folder tree, also the placeholders in `<>` (e.g. `Lessons/`, `02_<subject>/`, `Theory/`, `1_<topic>/`, `<test file>`, `practice-solution.md`). You can translate the words around a name, e.g. "the topic folder in `Theory/`".
+- Do not translate the names of files and folders. The folder structure of the study repository is always in English, in all languages. Keep each name exactly as it is in the source: in code blocks, in tables, in backticks, and in the text. This includes all the names in the folder tree, also the placeholders in `<>` (e.g. `Lessons/`, `02_<subject>/`, `Theory/`, `1_<topic>/`, `<test file>`, `practice-solution.html`). You can translate the words around a name, e.g. "the topic folder in `Theory/`".
 - Keep the section names of `CLAUDE.md` in English (`## Study profile`, `## Study environment`), because `CLAUDE.md` is in English.
 - Keep the fixed markers in English: `## BEGINNER`, `## INTERMEDIATE`, `## ADVANCED`, `## Section Summary`, `Practice:`, `**Covers:**`, `**Your answer:**` and `Answer key`. Translate the names of the other sections of the lesson files (e.g. "How to verify"), because the lesson files use the profile language.
 - Keep the same structure: the same sections, in the same order, with the same tables and code blocks. Do not add or remove information.
+
+### The home page
+
+After `README.md`, build the home page of the study repository (`index.html`), as "The home page" in `../new-lesson/references/html-pages.md` (relative to the folder of this skill) says. It shows the roadmap and the progress in the browser.
 
 ## 10. Verify
 
@@ -302,6 +306,6 @@ Reply with:
 
 - The profile: language, subject of study, user context.
 - The operating system, and whether lesson 1.1 is the environment setup.
-- The files you created: `CLAUDE.md`, `state.json`, `ROADMAP.md`, `PROGRESS.md`, `README.md`. Tell the user that `README.md` explains how to use the skills.
+- The files you created: `CLAUDE.md`, `state.json`, `ROADMAP.md`, `PROGRESS.md`, `README.md`, and the home page `index.html`. Tell the user that `README.md` explains how to use the skills, and that they can open `index.html` in a browser.
 - For each level, the list of sections, with the number of subsections in each.
 - Each default that you chose because the user could not answer.

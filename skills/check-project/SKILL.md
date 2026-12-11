@@ -1,6 +1,6 @@
 ---
 name: check-project
-description: Check the project of the current lesson of the study repository (Lessons/<NN>_<subject>/Project/). The lesson-project-checker agent runs the project and its acceptance tests, checks each requirement and each concept to apply of project.md, and gives feedback. Then the skill updates isProjectCompleted in progress.json, completes the lesson if all its items are complete, and commits the progress with the commit skill. Use when the user runs /check-project or wants their lesson project checked.
+description: Check the project of the current lesson of the study repository (Lessons/<NN>_<subject>/Project/). The lesson-project-checker agent runs the project and its acceptance tests, checks each requirement and each concept to apply of project.html, and gives feedback. Then the skill updates isProjectCompleted in progress.json and the status in the start page (index.html) of the lesson, completes the lesson if all its items are complete, and commits the progress with the commit skill. Use when the user runs /check-project or wants their lesson project checked.
 argument-hint: [optional: "show solution", or a part of the project to focus on]
 ---
 
@@ -11,7 +11,8 @@ Check the student's project in the **current lesson** and update the progress. A
 - Read `CLAUDE.md`. Use the language of the study profile when you talk to the user, and follow the language rule. If there is no study profile, tell the user to run `/bootstrap` and stop.
 - Read `state.json`. If `lesson.current` is `null` or missing, or its folder does not exist, tell the user that there is no current lesson. Tell them to run `/select-lesson` or `/new-lesson`, and stop.
 - Read `<lesson.current>/progress.json`.
-- If `<lesson.current>/Project/project.md` does not exist, or `progress.json` has no `isProjectCompleted` key, the lesson has no project. Tell the user, and stop. Older lessons have no project.
+- The proposal is `Project/project.html`, or `Project/project.md` in a lesson from an older version. Read it in the same way.
+- If the proposal does not exist, or `progress.json` has no `isProjectCompleted` key, the lesson has no project. Tell the user, and stop. Older lessons have no project.
 - If `$ARGUMENTS` asks for the solution, remember it. Also do this when the user asks for it in this conversation. Keep any other text of `$ARGUMENTS` as a note for the agent.
 
 ### Re-sync `state.json`
@@ -24,7 +25,7 @@ If `isProjectCompleted` is `true`, tell the user that the project is complete. C
 
 ## 1. Find if the project has work
 
-The project has no work if `Project/` has only `project.md`, `acceptance-tests/`, `assets/`, and the setup files that the "How to verify" section of `project.md` lists. Then do not start the agent. Tell the user that you found no code. Tell them to build the project in `<lesson.current>/Project/`, as `project.md` says. Go to step 4.
+The project has no work if `Project/` has only `project.html`, `acceptance-tests/`, `assets/`, and the setup files that the "How to verify" section of `project.html` lists. Then do not start the agent. Tell the user that you found no code. Tell them to build the project in `<lesson.current>/Project/`, as `project.html` says. Do step 5 of the `check-progress` skill (the start page and the home page), then go to step 4.
 
 If you are not sure, the project has work. The agent decides.
 
@@ -51,6 +52,8 @@ After the agent finishes, read the `Result:` line of the report. If the report h
 Never change a value from `true` to `false`. Use Edit, and keep the structure and the format of the file. Check that the file is still valid JSON.
 
 Then, if all theory topics, all exercises, the quiz and the project are now complete, do step 4 of the `check-progress` skill (lesson completion), with `PROGRESS.md`.
+
+Then do step 5 of the `check-progress` skill (the start page and the home page).
 
 ## 4. Report
 

@@ -11,33 +11,38 @@ This file describes the folders and files that the commands in `commands/`, the 
 ├── PROGRESS.md                # Created by /bootstrap. Checklist of subjects to study.
 ├── README.md                  # Created by /bootstrap (from skills/bootstrap/assets/README.md, in the profile language). How to use the skills.
 ├── state.json                 # Created by /bootstrap. Current lesson and current project.
+├── index.html                 # The home page: the roadmap, the progress, and links to the lessons. A script builds it.
+├── page-assets/               # Shared style of the pages (lesson.css, lesson.js), and labels.json for a language that is not English
 ├── Lessons/
 │   └── <NN>_<subject>/        # One folder per lesson, e.g. 03_records/
-│       ├── quiz.md
+│       ├── index.html         # Start page of the lesson, with links to all the pages and the status of each item
+│       ├── quiz.html          # The questions
+│       ├── quiz-answers.md    # The student's answers
+│       ├── quiz-key.md        # The answer key
 │       ├── progress.json
-│       ├── assets/            # Optional: images and files for quiz.md
+│       ├── assets/            # Optional: images and files for quiz.html
 │       ├── Theory/
 │       │   ├── 1_<topic>/     # One folder per roadmap bullet
-│       │   │   ├── theory.md
-│       │   │   ├── practice.md
-│       │   │   ├── practice-solution.md
+│       │   │   ├── theory.html
+│       │   │   ├── practice.html
+│       │   │   ├── practice-solution.html
 │       │   │   └── assets/    # Optional: images, HTML pages, sample files for the theory
 │       │   └── 2_<topic>/
 │       │       └── ...
 │       ├── Exercises/
 │       │   ├── 1_<exercise_name>/
-│       │   │   ├── exercise.md
+│       │   │   ├── exercise.html
 │       │   │   ├── <verification file>  # e.g. a test file
 │       │   │   ├── <setup files>        # Optional, e.g. compose.yaml, seed.sql
-│       │   │   ├── assets/    # Optional: illustrations for exercise.md
-│       │   │   └── ...        # Optional starter file, then the student's code
+│       │   │   ├── assets/    # Optional: illustrations for exercise.html
+│       │   │   └── ...        # The student's code
 │       │   └── 2_<exercise_name>/
 │       │       └── ...
 │       └── Project/
-│           ├── project.md     # The project proposal
+│           ├── project.html     # The project proposal
 │           ├── acceptance-tests/  # Optional: black-box tests that the student runs
 │           ├── <setup files>  # Optional, e.g. compose.yaml
-│           ├── assets/        # Optional: illustrations for project.md
+│           ├── assets/        # Optional: illustrations for project.html
 │           └── ...            # The student's code, written from scratch
 ├── Teacher/
 │   └── <NN>_<subject>/        # Optional. Support files that /teacher creates (diagrams, pages, setups to try)
@@ -57,18 +62,22 @@ This file describes the folders and files that the commands in `commands/`, the 
 | `PROGRESS.md` | **create** | **update** (headings and checkboxes), or create | read | – | **update** (check items) | **update** (check items when the lesson is complete) | – |
 | `README.md` | **create** (from `skills/bootstrap/assets/README.md`, translated to the profile language) | **create / replace** | – | – | – | – | – |
 | `state.json` | **create** | **update** (format and sync) | read `lesson` (only to ask to select the new lesson) | **create / update** `lesson` | **update** `lesson` | **update** `lesson` | – |
-| `Lessons/<NN>_<subject>/Theory/<N>_<topic>/theory.md` | – | – | **create** (with the `lesson-theory-writer` agent) | read (`**Covers:**` line) | read | read | – |
-| `Lessons/<NN>_<subject>/Theory/<N>_<topic>/practice.md` and `practice-solution.md` | – | – | **create** (with the `lesson-theory-writer` agent) | – | read (with the `lesson-checker` agent) | – | – |
+| `Lessons/<NN>_<subject>/Theory/<N>_<topic>/theory.html` | – | – | **create** (with the `lesson-theory-writer` agent) | read (`covers` tag) | read | read | – |
+| `Lessons/<NN>_<subject>/Theory/<N>_<topic>/practice.html` and `practice-solution.html` | – | – | **create** (with the `lesson-theory-writer` agent) | – | read (with the `lesson-checker` agent) | – | – |
 | `Lessons/<NN>_<subject>/Theory/<N>_<topic>/` (the student's practice files) | – | – | – | – | read (with the `lesson-checker` agent) | – | read (to find work in progress) |
-| `Lessons/<NN>_<subject>/quiz.md` | – | – | **create** (with the `lesson-quiz-writer` agent) | – | read | – | – |
+| `Lessons/<NN>_<subject>/quiz.html`, `quiz-answers.md` and `quiz-key.md` | – | – | **create** (with the `lesson-quiz-writer` agent) | – | read | – | – |
+| `index.html` (the home page) and `page-assets/` | **create** | **create / replace** | **create / replace** | **create / replace** | **create / replace** | **create / replace** | – |
+| `Lessons/<NN>_<subject>/index.html` | – | – | **create** | – | **update** (status) | **update** (status) | – |
 | `Lessons/<NN>_<subject>/progress.json` | – | **update** (format and missing entries) | **create** | read | **update** | **update** (`isProjectCompleted`, and `completed` when the lesson is complete) | read (to find progress commits) |
-| `Lessons/<NN>_<subject>/Exercises/<N>_<name>/exercise.md` and verification file | – | – | **create** (with the `lesson-exercise-writer` agent) | – | read | – | – |
-| `Lessons/<NN>_<subject>/Project/project.md` and `acceptance-tests/` | – | – | **create** (with the `lesson-project-writer` agent) | – | – | read (with the `lesson-project-checker` agent) | – |
+| `Lessons/<NN>_<subject>/Exercises/<N>_<name>/exercise.html` and verification file | – | – | **create** (with the `lesson-exercise-writer` agent) | – | read | – | – |
+| `Lessons/<NN>_<subject>/Project/project.html` and `acceptance-tests/` | – | – | **create** (with the `lesson-project-writer` agent) | – | – | read (with the `lesson-project-checker` agent) | – |
 | `Lessons/<NN>_<subject>/Project/` (the student's code) | – | – | – | – | – | read (with the `lesson-project-checker` agent) | read (to find work in progress) |
 | `Projects/<project_name>/project_description.md` | – | – | – | – | – | – | – |
 | `Projects/<project_name>/progress.json` | – | **update** (format) | – | – | – | – | read (to find progress commits) |
 
 `/bootstrap-update` never changes the content of the lessons: the theory, practice, exercise, quiz and project files, and the student's files. It only changes the format of the files in the table, and it never removes progress.
+
+`/update-lessons` is not in the table, because it can change all the files: the root files (as `/bootstrap-update` does), and the files of the lessons that are not complete. It starts agents that make the changes: `lesson-update-planner` finds what is outdated, `lesson-updater` updates a lesson, and the agents of `/new-lesson` write a lesson again. It never changes a completed lesson. In a lesson that the student started, it never changes the student's files or a value in `progress.json`, and it keeps the answers of the quiz. The script `skills/update-lessons/scripts/lesson_guard.py` copies the files to a temporary directory before the update, and checks these rules after it.
 
 `/teacher` is not in the table, because it does not change these files. It only creates new support files in `Teacher/`, when they help. It reads `CLAUDE.md`, `ROADMAP.md`, `PROGRESS.md`, `state.json`, and the lesson and project files, to answer the user's questions and to find the lessons that the user did not study yet.
 
@@ -76,15 +85,15 @@ This file describes the folders and files that the commands in `commands/`, the 
 
 `/commit` does not change the files. It only reads them to write the commit messages. To split the completions of one `progress.json` file into separate commits, it writes the file step by step, and the last step restores the final version.
 
-The check commands never change the student's code or the student's answers in `quiz.md`. They put temporary test files in the scratchpad directory, not in the study repository.
+The check commands never change the student's code or the student's answers in `quiz-answers.md`. They put temporary test files in the scratchpad directory, not in the study repository.
 
-`/check-progress` starts one `lesson-checker` agent for each theory topic and each exercise, and one agent for the whole quiz. The agents run in parallel and only read the files. `/check-progress` then updates `progress.json`, `state.json` and `PROGRESS.md`, and runs `/commit` to record the progress. It does not check the project of the lesson.
+`/check-progress` starts one `lesson-checker` agent for each theory topic and each exercise, and one agent for the whole quiz. The agents run in parallel and only read the files. `/check-progress` then updates `progress.json`, `state.json`, `PROGRESS.md` and the status in `index.html`, and runs `/commit` to record the progress. It does not check the project of the lesson.
 
-`/check-project` starts one `lesson-project-checker` agent for the project of the current lesson. The agent only reads the files. `/check-project` then updates `isProjectCompleted` in `progress.json`, completes the lesson if all its items are complete (as `/check-progress` does), and runs `/commit`.
+`/check-project` starts one `lesson-project-checker` agent for the project of the current lesson. The agent only reads the files. `/check-project` then updates `isProjectCompleted` in `progress.json` and the status in `index.html`, completes the lesson if all its items are complete (as `/check-progress` does), and runs `/commit`.
 
 ## Language of the files
 
-`ROADMAP.md`, `PROGRESS.md`, and the lesson and project files use the language from the study profile in `CLAUDE.md`. Technical terms are not translated. These fixed markers stay in English in all languages, because the commands search for them: `## BEGINNER`, `## INTERMEDIATE`, `## ADVANCED`, `## Section Summary`, `**Practice:**` / `Practice:`, `**Covers:**`, `**Your answer:**` and `Answer key`. The file names, folder names, and JSON keys also stay in English. All JSON keys (in `state.json` and in every `progress.json`) use camelCase.
+`ROADMAP.md`, `PROGRESS.md`, and the lesson and project files use the language from the study profile in `CLAUDE.md`. Technical terms are not translated. These fixed markers stay in English in all languages, because the commands search for them: `## BEGINNER`, `## INTERMEDIATE`, `## ADVANCED`, `## Section Summary`, `**Practice:**` / `Practice:`, `**Covers:**` (older lessons), `**Your answer:**` and `Answer key`. The `id` values and the `covers` tag of the lesson pages also stay in English. The file names, folder names, and JSON keys also stay in English. All JSON keys (in `state.json` and in every `progress.json`) use camelCase.
 
 ## Root files
 
@@ -143,7 +152,7 @@ How the commands use it:
 
 The `roadmap-builder` agent creates this file. `/bootstrap` starts the agent after it creates `CLAUDE.md`. The agent reads the study profile in `CLAUDE.md`. You can edit the file.
 
-`/new-lesson` (with no subject) takes the first `####` subsection that no folder in `Lessons/` covers. It finds what a lesson covers from the `**Covers:**` line of its theory. Each concept bullet of the subsection becomes one theory topic. The `**Practice:**` bullet is covered by the exercises.
+`/new-lesson` (with no subject) takes the first `####` subsection that no folder in `Lessons/` covers. It finds what a lesson covers from the `covers` tag of its theory. Each concept bullet of the subsection becomes one theory topic. The `**Practice:**` bullet is covered by the exercises.
 
 - The headings are the same as in `PROGRESS.md`: `##` levels (`BEGINNER`, `INTERMEDIATE`, `ADVANCED`), `###` sections, and `####` subsections.
 - Each subsection has a bullet list of concepts. Most subsections end with a `- **Practice:** ...` bullet.
@@ -224,7 +233,19 @@ This file points to the current lesson and the current project. `/bootstrap` cre
 - `completed` is a copy of the `completed` value in the `progress.json` of that folder. The `progress.json` file is the source of truth. The check commands correct `state.json` if the two values are different.
 - A selected lesson replaces `lesson.current`. The old folder and its `progress.json` stay as they are.
 
+### `index.html`
+
+The home page of the study repository. Open it in a browser. It shows the roadmap, the status of each subject, the current lesson, and a link to the start page of each lesson. A lesson from an older version can have no start page. Then the link opens its folder.
+
+The script `skills/new-lesson/scripts/build_home.py` builds it from `ROADMAP.md`, `PROGRESS.md`, `state.json` and the lessons. `/bootstrap`, `/bootstrap-update`, `/new-lesson`, `/select-lesson`, `/check-progress` and `/check-project` run the script at the end. Do not edit the page: the script replaces it. If the study repository already has an `index.html` that the script did not create, the script does not change it.
+
+A subject is completed when a lesson that covers it is complete, or when all its items in `PROGRESS.md` are checked. It is started when one of these has some progress.
+
 ## Lessons
+
+The files that the student reads are HTML pages. They share the style in `page-assets/`, and they work offline. The rules, the parts of a page, and the fixed names that the commands search for are in `skills/new-lesson/references/html-pages.md`. The source of the style is in `skills/new-lesson/assets/`. The commands copy it to `page-assets/`, so do not edit the copy.
+
+Lessons from an older version have Markdown files with the same names (e.g. `theory.md`), and one `quiz.md` with the questions, the answers and the answer key. The commands read both formats. Only `/update-lessons` converts the old files, and only in lessons that are not complete.
 
 ### Folder name: `Lessons/<NN>_<subject>/`
 
@@ -236,49 +257,46 @@ This file points to the current lesson and the current project. `/bootstrap` cre
 - One folder for each concept bullet of the roadmap subsection, in the same order. `<N>` starts at `1` and has no leading zero. `<topic>` is a short `snake_case` name.
 - One `lesson-theory-writer` agent writes all the folders, in order. Each topic builds on the earlier topics, so the topics connect.
 
-#### `theory.md`
+#### `theory.html`
 
-The text of one topic. The second line must be a `**Covers:**` line. All topics of a lesson have the same line:
+The text of one topic. The `<head>` must have a `covers` tag. All topics of a lesson have the same tag:
 
-```markdown
-# 1. Records basics
-
-**Covers:** PROGRESS.md 1.1 Toolchain and running code
+```html
+<meta name="covers" content="PROGRESS.md 1.1 Toolchain and running code">
 ```
 
-`/new-lesson` and `/check-progress` use this line to find the subsection that the lesson covers. A lesson that is not in `PROGRESS.md` uses `**Covers:** none`.
+`/new-lesson` and `/check-progress` use this tag to find the subsection that the lesson covers. A lesson that is not in `PROGRESS.md` uses `content="none"`. In older lessons, it is a `**Covers:**` line in `theory.md`.
 
 The file ends with a "Common pitfalls" list and a "Key takeaways" list. Older lessons can also have a "Further reading" list.
 
-#### `practice.md`
+#### `practice.html`
 
 Two small exercises about the topic, each with the expected result and a hint in a collapsed block. Each exercise gives the name of the file that the student saves in the topic folder. The student does them right after the theory. They are not graded. When the student finishes them, `/check-progress` checks the files in the topic folder, and the topic is complete in `progress.json`.
 
-#### `practice-solution.md`
+#### `practice-solution.html`
 
-The solutions of the two exercises in `practice.md`, with a short explanation. It is a separate file, so the student does not see the solutions by accident.
+The solutions of the two exercises in `practice.html`, with a short explanation. It is a separate file, so the student does not see the solutions by accident.
 
 ### `Exercises/<N>_<exercise_name>/`
 
 - Up to 6 folders (usually 4 to 6), in order of difficulty. `<N>` starts at `1` and has no leading zero. Older lessons can have up to 10.
 - `/new-lesson` plans all the exercises first: what each one adds, shared conventions for the verification files, and a shared setup. Then one `lesson-exercise-writer` agent writes each folder. The agents run in parallel and follow the plan, to keep the difficulty progression.
-- Each folder has an `exercise.md` with the title, goal, requirements, examples with the exact expected output, a "How to verify" section, and optional hints. It has no solution.
-- Each folder has a verification file (e.g. a test file) that the student runs to test the solution. `exercise.md` gives the command. For an exercise that cannot be tested automatically, the folder has a `checklist.md`.
-- A folder can also have a starter file with `TODO` markers. The student writes the code in this folder.
+- Each folder has an `exercise.html` with the title, goal, requirements, examples with the exact expected output, a "How to verify" section, and optional hints. It has no solution.
+- Each folder has a verification file (e.g. a test file) that the student runs to test the solution. `exercise.html` gives the command. For an exercise that cannot be tested automatically, the folder has a `checklist.html`.
+- The student creates the code files in this folder, with the boilerplate. The folder has a starter file only if the exercise is about existing code (e.g. fix a bug).
 
-### `quiz.md`
+### `quiz.html`, `quiz-answers.md` and `quiz-key.md`
 
-- Up to 10 numbered questions about all the theory topics of the lesson. The `lesson-quiz-writer` agent writes it, at the same time as the exercises.
-- Each question has a `**Your answer:**` line. The student writes the answer there.
-- The answer key is at the end, in a collapsed block:
+- Up to 10 numbered questions about all the theory topics of the lesson. The `lesson-quiz-writer` agent writes the three files, at the same time as the exercises.
+- `quiz.html` has the questions. It has no answers.
+- `quiz-answers.md` is the file where the student writes. Each question has a `**Your answer:**` line. The student writes the answer there.
+- `quiz-key.md` has the answer key. It is a separate file, so the student does not see the answers by accident:
 
 ```markdown
-<details><summary>Answer key</summary>
+# Answer key
 
 1. B — one-line explanation.
 ...
-
-</details>
 ```
 
 ### `Project/`
@@ -286,7 +304,7 @@ The solutions of the two exercises in `practice.md`, with a short explanation. I
 The project is the final exercise of the lesson. The student builds it **from scratch**, after the theory and the exercises. It practices the concepts of the lesson, and it can also use the concepts of earlier lessons. It is a small, usable program (e.g. a CLI tool or a small HTTP service) with a fixed interface, so an agent can verify its behavior. It takes a few hours, not days.
 
 - The `lesson-project-writer` agent writes it, at the same time as the quiz and the exercises. It gets the exercise plan, so the project does not repeat an exercise.
-- `project.md` is the proposal. The headings are in the language of the study profile, and the labels `UC<N>`, `R<N>` and `C<N>` stay as they are. It has these sections: `## Overview`, `## What you practice`, `## Use cases` (`UC1`, `UC2`, …), `## Features and requirements` (numbered `R1`, `R2`, …), `## Interface`, `## Concepts to apply` (numbered `C1`, `C2`, …), `## Constraints`, `## How to verify`, `## Hints` (high-level, in collapsed blocks), and an optional `## Stretch goals`. It has no solution.
+- `project.html` is the proposal. The headings are in the language of the study profile, and the labels `UC<N>`, `R<N>` and `C<N>` stay as they are. It has these sections: `## Overview`, `## What you practice`, `## Use cases` (`UC1`, `UC2`, …), `## Features and requirements` (numbered `R1`, `R2`, …), `## Interface`, `## Concepts to apply` (numbered `C1`, `C2`, …), `## Constraints`, `## How to verify`, `## Hints` (high-level, in collapsed blocks), and an optional `## Stretch goals`. It has no solution.
 - `acceptance-tests/` is optional. The agent writes it when the project has a well-defined interface with exact examples. The tests are black-box: they run the program or call its interface, and they do not depend on the internal design. The agent runs them against a reference solution outside the study repository. `## How to verify` gives the commands.
 - The project can have setup files and an `assets/` folder, as the exercises do. The student does not edit them.
 - The student writes all other files in `Project/`.
@@ -311,11 +329,11 @@ The project is the final exercise of the lesson. The student builds it **from sc
 ```
 
 - `theory[].name` is the exact theory topic folder name.
-- `/check-progress` sets a theory topic to `true` when all the exercises in its `practice.md` are done and correct.
+- `/check-progress` sets a theory topic to `true` when all the exercises in its `practice.html` are done and correct.
 - `exercises[].name` is the exact exercise folder name.
 - `/check-progress` sets an exercise to `true` when the code is correct.
 - `/check-progress` sets `isQuizCompleted` to `true` when all questions have an answer, even if some answers are wrong.
-- `/check-project` sets `isProjectCompleted` to `true` when every requirement (`R<N>`) of `project.md` is met and every concept to apply (`C<N>`) is applied. The stretch goals do not count.
+- `/check-project` sets `isProjectCompleted` to `true` when every requirement (`R<N>`) of `project.html` is met and every concept to apply (`C<N>`) is applied. The stretch goals do not count.
 - A lesson with no `isProjectCompleted` key has no project (an older lesson).
 - `completed` becomes `true` when all theory topics, all exercises, the quiz and the project are complete.
 
@@ -323,15 +341,15 @@ The project is the final exercise of the lesson. The student builds it **from sc
 
 `/new-lesson` and its agents add visual aids and support files only when they help the student more than text does. The rules are in `skills/new-lesson/references/support-assets.md`.
 
-- **Inline aids:** Markdown tables and Mermaid diagrams, in `theory.md`, `practice.md`, `exercise.md` or `quiz.md`.
-- **`assets/` folders:** files that a Markdown file links, e.g. an HTML page and its screenshot. A theory topic, an exercise, and the quiz (in the lesson folder) can each have one. The student does not edit them.
-- **Setup files:** files at the root of an exercise folder that prepare what the exercise needs but does not teach, e.g. a `compose.yaml` with a database and a `seed.sql`. The `## Setup` section of `exercise.md` lists them and gives the commands.
+- **Inline aids:** tables, SVG diagrams and interactive demos, in the lesson pages.
+- **`assets/` folders:** files that a page shows or links, e.g. an image or a small HTML file. A theory topic, an exercise, and the quiz (in the lesson folder) can each have one. The student does not edit them.
+- **Setup files:** files at the root of an exercise folder that prepare what the exercise needs but does not teach, e.g. a `compose.yaml` with a database and a `seed.sql`. The "Setup" section of `exercise.html` lists them and gives the commands.
 
 The check commands do not count the `assets/` folders, the setup files and the `acceptance-tests/` folder as the student's work.
 
 ## Teacher
 
-`/teacher` can create support files to explain a concept: a Mermaid diagram in a Markdown file, a small HTML page and its screenshot, or a setup to try (e.g. a `compose.yaml`). It puts them in `Teacher/<NN>_<subject>/`, a new folder for each concept. It never changes an earlier folder. You can keep the files as notes, or delete them.
+`/teacher` can create support files to explain a concept: an HTML page with a diagram or a demo, or a setup to try (e.g. a `compose.yaml`). It puts them in `Teacher/<NN>_<subject>/`, a new folder for each concept. It never changes an earlier folder. You can keep the files as notes, or delete them.
 
 ## Projects
 

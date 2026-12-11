@@ -39,7 +39,7 @@ If one of these checks fails, do nothing. Do not run `git init`, do not change t
 A progress change is a change that records the work of the student. Find them in these files:
 
 - `Lessons/<NN>_<subject>/progress.json` and `Projects/<project_name>/progress.json`: compare each file with its version in `HEAD` (`git show HEAD:<path>`). If the file is untracked, compare it with a file where all values are `false`.
-- The student's files: the code in `Exercises/<N>_<name>/`, the answers in `quiz.md`, the student's work in `Theory/<N>_<topic>/`, the code in the `Project/` folder of a lesson (not `project.md`, `acceptance-tests/` or `assets/`), and the code in `Projects/<project_name>/`.
+- The student's files: the code in `Exercises/<N>_<name>/`, the answers in `quiz-answers.md` (or in `quiz.md`, in an older lesson), the student's work in `Theory/<N>_<topic>/`, the code in the `Project/` folder of a lesson (not `project.html` or `project.md`, `acceptance-tests/` or `assets/`), and the code in `Projects/<project_name>/`.
 
 A value that changes from `false` to `true` is a **completion**. Only `progress.json` decides a completion. Do not decide that an item is complete from the student's code. The `check-progress` skill sets these values.
 
@@ -101,7 +101,8 @@ All changes that are not progress changes use a Conventional Commits subject lin
   - A new project: `feat(projects): add project library_manager`
   - A change to `ROADMAP.md` or `PROGRESS.md` by the user: `docs: add pattern matching to roadmap`
   - A change to `CLAUDE.md`: `docs: add teaching guidance to CLAUDE.md`
-  - An update of the installed skills in `.claude/`: `chore: update study skills`
+  - An update of the installed skills in `.claude/`, or of the shared style in `page-assets/`: `chore: update study skills`
+  - An update of a lesson by `/update-lessons`, that is not committed yet: `refactor(lessons): update lesson 03_records to the current skills`. Answers that only moved to a different file (e.g. from `quiz.md` to `quiz-answers.md`) are part of this update, not work in progress.
   - A fix in an exercise statement or test file: `fix(03_records): correct expected output of exercise 2_point`
 
 ## 6. Group the changes
@@ -115,7 +116,9 @@ All changes that are not progress changes use a Conventional Commits subject lin
    - The lesson completion gets `PROGRESS.md`, `state.json`, and the lesson `completed` value in `progress.json`.
    - The project completion gets `state.json`, and the project `completed` value in `progress.json`.
    - A progress group contains only the files of its item. Do not add files of other items or other changes to it.
-   - If a file that is not a `progress.json` file has changes from different groups, and one of them is a progress group, ask the user what to do. Otherwise, put the file in the group of its main change.
+   - The status changes in `Lessons/<NN>_<subject>/index.html` go in the last progress commit of that lesson, also when they are about more than one item. If there is no progress commit, use `chore(<folder>): update lesson status`. Do not ask the user about them.
+   - The home page (`index.html` in the root) and `page-assets/` go with a new lesson, if there is one in these changes. Otherwise, the home page goes in the last progress commit, and `page-assets/` goes with `chore: update study skills`. If there is no progress commit, use `chore: update study home page`. Do not ask the user about them.
+   - If another file that is not a `progress.json` file has changes from different groups, and one of them is a progress group, ask the user what to do. Otherwise, put the file in the group of its main change.
 3. Order the commits:
    1. The other commits first (for example, a new lesson, or a fix in an exercise test).
    2. Then the progress commits of each lesson or project, in this order: the theory topics (in folder order), the exercises (in folder order), the quiz, the project of the lesson, and then the lesson. For a project in `Projects/`, the project.

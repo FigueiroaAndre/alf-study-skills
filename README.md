@@ -5,7 +5,7 @@ A collection of Claude Code commands, skills, and agents. They help you study a 
 ## What you need
 
 - [Claude Code](https://code.claude.com/docs)
-- Python 3 (only to run the install script)
+- Python 3 (for the install script, and for the home page of the study repository)
 - Git
 
 ## Set up a study repository
@@ -103,6 +103,7 @@ The bootstrap skill does these steps:
 8. It starts the `roadmap-builder` agent. The agent creates `ROADMAP.md`. If you need the setup instructions, lesson 1.1 is the setup of the development environment on your operating system.
 9. It creates `PROGRESS.md`, a checklist that follows `ROADMAP.md`.
 10. It writes `README.md` in the study repository. This file tells you how to use the skills, so you do not have to come back to this repository. If your language is not English, it translates the file to your language.
+11. It creates `index.html`, the home page of the study repository. Open it in your browser. It shows the roadmap, your progress, and links to the lessons. The other commands keep it up to date.
 
 You can edit `ROADMAP.md` and `PROGRESS.md` after bootstrap.
 
@@ -120,7 +121,7 @@ After setup, use these commands in a loop:
 
 | Command | What it does |
 | --- | --- |
-| `/new-lesson [subject]` | Creates a lesson: theory topics with small practice exercises, exercises with test files, a quiz, and a project proposal. The project is a small, usable program that you build from scratch. It can come with acceptance tests. It adds tables, Mermaid diagrams, and support files (e.g. an HTML page with a screenshot, or a Docker Compose file for a database) only when they help. With no subject, it uses the next `ROADMAP.md` subsection that has no lesson in `Lessons/`. It does not change the current lesson. At the end, it asks if you want to select the new lesson. |
+| `/new-lesson [subject]` | Creates a lesson: theory topics with small practice exercises, exercises with test files, a quiz, and a project proposal. The project is a small, usable program that you build from scratch. It can come with acceptance tests. The lesson is a set of HTML pages that you open in your browser. It adds tables, diagrams, interactive demos, and support files (e.g. a Docker Compose file for a database) only when they help. With no subject, it uses the next `ROADMAP.md` subsection that has no lesson in `Lessons/`. It does not change the current lesson. At the end, it asks if you want to select the new lesson. |
 | `/select-lesson [lesson]` | Selects the current lesson, for `/check-progress`. You can give a folder name, a lesson number, a roadmap subsection, or a subject. With no argument, it selects the next lesson of the roadmap. If the current lesson is not complete, it asks if you want to keep it. If the lesson does not exist, it offers to create it with `/new-lesson`. |
 | `/check-progress [request]` | Checks the current lesson: the practice of each theory topic, the exercises, and the quiz. One `lesson-checker` agent checks each theory topic and each exercise, and one agent checks the whole quiz. The agents run in parallel. It gives feedback and updates your progress. At the end, it runs `/commit` to record your progress. It does not give the solution of an exercise, unless you ask for it. It does not check the project: `/check-project` does that. |
 | `/check-project [request]` | Checks the project of the current lesson. One `lesson-project-checker` agent runs the project and its acceptance tests. It checks each requirement, and checks that your code uses the concepts of the lesson. It gives feedback and updates your progress. At the end, it runs `/commit`. |
@@ -128,6 +129,7 @@ After setup, use these commands in a loop:
 | `/recap` | Reminds you of your latest progress and tells you the most likely next step. You do not have to read `state.json`, `progress.json` or the git log. It does not change your files. |
 | `/commit` | Commits your changes. Each completed theory topic, exercise, quiz, lesson, or project gets its own progress commit. All other changes get a Conventional Commits subject line. If git is not set up, it does nothing. |
 | `/bootstrap-update` | Updates a study repository that an older version of the skills set up. See [Update the installed files](#update-the-installed-files). |
+| `/update-lessons [lessons]` | Updates the lessons that exist to a new version of the skills, and keeps your progress. It also updates the root files, as `/bootstrap-update` does. See [Update the lessons](#update-the-lessons). |
 
 ### Track your progress with git
 
@@ -162,7 +164,34 @@ git -C ../alf-study-skills pull
 python3 ../alf-study-skills/scripts/install-claude.py
 ```
 
-A new version can change the structure of the study repository. Then start Claude Code in the study repository, and run `/bootstrap-update`:
+A new version can change the structure of the study repository, and the format of the lessons. Then start Claude Code in the study repository, and run one of these commands:
+
+- `/update-lessons` updates everything: the lessons and the root files.
+- `/bootstrap-update` updates only the root files and the format of the progress files. It never changes the content of the lessons.
+
+If Claude Code was open during the install, close it and start it again. Then it finds the new agents.
+
+### Update the lessons
+
+Run `/update-lessons`. It treats each lesson by its progress:
+
+| Lesson | What happens |
+| --- | --- |
+| Completed | Nothing. No file changes. |
+| Started (the current lesson, and each lesson with some of your work) | The pages, the quiz, and the test files are updated, also for the items that you completed. Your progress, your code, and your answers stay. |
+| Not started | It is updated, or deleted and written again. |
+
+The skill does these steps:
+
+1. It finds what is outdated, and shows a plan. With `/update-lessons --check`, it stops here and changes nothing.
+2. It asks you to confirm the plan. Commit your work before this step. Do not work in the lessons until the update is finished.
+3. It copies the lessons to a temporary directory, as a backup.
+4. It starts agents that update the root files and the lessons. After each lesson, a script compares your files, your answers, and your progress with the backup.
+5. It asks if you want to commit the update. It does not make progress commits for the update.
+
+### Update only the root files
+
+Run `/bootstrap-update`:
 
 ```
 /bootstrap-update
@@ -174,5 +203,5 @@ The bootstrap-update skill does these steps:
 2. It shows the list of problems and the planned fixes. With `/bootstrap-update --check`, it stops here and changes nothing.
 3. It asks only for the facts that it does not have, with the same questions as `/bootstrap` (for example, your language and your operating system). It also asks before it replaces or deletes a file that you can have changed.
 4. It shows a summary. You confirm it.
-5. It updates the files. It never changes the content of the lessons, and it never removes progress. It changes only `CLAUDE.md`, `state.json`, the `progress.json` files, the headings and the checkboxes of `ROADMAP.md` and `PROGRESS.md`, `README.md`, and the old command files.
+5. It updates the files. It never changes the content of the lessons (`/update-lessons` does that), and it never removes progress. It changes only `CLAUDE.md`, `state.json`, the `progress.json` files, the headings and the checkboxes of `ROADMAP.md` and `PROGRESS.md`, `README.md`, the home page `index.html`, and the old command files.
 6. It asks if you want to commit the update. It does not make progress commits for the update.

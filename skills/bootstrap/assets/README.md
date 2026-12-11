@@ -16,31 +16,36 @@ This tree shows a study repository after two lessons. The names in `<>` change f
 ├── ROADMAP.md                      # The study plan
 ├── PROGRESS.md                     # The progress checklist
 ├── state.json                      # The current lesson and the current project
+├── index.html                      # The home page: open it in your browser
+├── page-assets/                    # The shared style of the pages
 └── Lessons/
     ├── 01_<subject>/
     │   └── ...
     └── 02_<subject>/
-        ├── quiz.md
+        ├── index.html                  # Start here: the links to all the pages of the lesson
+        ├── quiz.html                   # The questions
+        ├── quiz-answers.md             # Your answers
+        ├── quiz-key.md                 # The answer key
         ├── progress.json
         ├── Theory/
         │   ├── 1_<topic>/
-        │   │   ├── theory.md
-        │   │   ├── practice.md
-        │   │   ├── practice-solution.md
+        │   │   ├── theory.html
+        │   │   ├── practice.html
+        │   │   ├── practice-solution.html
         │   │   ├── assets/             # Optional: images, pages, and other files for the theory
         │   │   └── <practice file>     # Your practice file
         │   └── 2_<topic>/
         │       └── ...
         ├── Exercises/
         │   ├── 1_<exercise_name>/
-        │   │   ├── exercise.md
+        │   │   ├── exercise.html
         │   │   ├── <test file>
         │   │   ├── <setup files>       # Optional: e.g. compose.yaml for a database
         │   │   └── <code file>         # Your code
         │   └── 2_<exercise_name>/
         │       └── ...
         └── Project/
-            ├── project.md              # The project proposal
+            ├── project.html              # The project proposal
             ├── acceptance-tests/       # Optional: tests for your project
             └── ...                     # Your code, written from scratch
 ```
@@ -52,15 +57,20 @@ This tree shows a study repository after two lessons. The names in `<>` change f
 | `ROADMAP.md` | The study plan. It has three levels: `BEGINNER`, `INTERMEDIATE`, and `ADVANCED`. Each `####` subsection becomes one lesson. |
 | `PROGRESS.md` | A checklist that follows `ROADMAP.md`. `/check-progress` checks the items when you complete a lesson. |
 | `state.json` | The current lesson and the current project. |
+| `index.html` (in this folder) | The home page. Open it in your browser. It shows the roadmap, your progress, and links to the lessons. The skills update it. Do not edit it. |
 | `Lessons/` | One folder for each lesson. The name has a number and a subject: `<NN>_<subject>/`. |
 | `Theory/` | One folder for each topic of the lesson. Each folder has the theory, two small practice exercises, and their solutions. You save your practice files here. |
 | `Exercises/` | One folder for each exercise, in order of difficulty. Each folder has the instructions and a test file. You write your code here. |
 | `assets/` | Optional support files: images, HTML pages, diagrams, sample data. Do not edit them. |
-| Setup files | Optional files in an exercise folder that prepare what the exercise needs, e.g. a `compose.yaml` that starts a database. The `## Setup` section of `exercise.md` tells you how to use them. Do not edit them. |
+| Setup files | Optional files in an exercise folder that prepare what the exercise needs, e.g. a `compose.yaml` that starts a database. The "Setup" section of `exercise.html` tells you how to use them. Do not edit them. |
 | `Teacher/` | Optional. Support files that `/teacher` creates for you, e.g. a diagram or a page to try. You can delete them. |
-| `Project/` | The project of the lesson: a small, usable program that you build from scratch. `project.md` gives the use cases, the requirements, the concepts to apply, and hints. You write your code in this folder. |
-| `acceptance-tests/` | Optional tests for the project. `project.md` tells you how to run them. Do not edit them. |
-| `quiz.md` | The quiz of the lesson. You write your answers in this file. |
+| `Project/` | The project of the lesson: a small, usable program that you build from scratch. `project.html` gives the use cases, the requirements, the concepts to apply, and hints. You write your code in this folder. |
+| `acceptance-tests/` | Optional tests for the project. `project.html` tells you how to run them. Do not edit them. |
+| `index.html` (in a lesson folder) | The start page of the lesson. Open it in your browser. It shows which items are not started, started, or completed. `/check-progress` and `/check-project` update the status. |
+| `quiz.html` | The questions of the quiz. |
+| `quiz-answers.md` | You write your answers to the quiz in this file. |
+| `quiz-key.md` | The answer key of the quiz. Do not open it before you answer. |
+| `page-assets/` | The shared style of the pages. Do not edit it. |
 | `progress.json` | The progress of the lesson. `/check-progress` updates it. |
 
 You can edit `ROADMAP.md` and `PROGRESS.md`. Keep the headings `## BEGINNER`, `## INTERMEDIATE`, `## ADVANCED`, and `## Section Summary` in English. The skills search for them.
@@ -94,26 +104,29 @@ Then use these commands in a loop:
 | `/commit` | Commits your changes. Each completed item gets its own progress commit. |
 | `/bootstrap` | Sets up the repository again, e.g. for a new subject. It asks before it replaces a file. |
 | `/bootstrap-update` | Updates this repository to the structure of a new version of the skills. It does not change the content of your lessons. |
+| `/update-lessons [lessons]` | Updates the lessons and the other files of this repository to a new version of the skills. It keeps your progress, your code, and your answers. Completed lessons do not change. |
 
 You can create more than one lesson in advance. `/new-lesson` does not change the current lesson. `/check-progress` checks only the current lesson.
 
 ## A lesson
 
+Open `index.html` of the lesson in your browser. It has links to all the pages. Lessons from an older version of the skills can have Markdown files (e.g. `theory.md`), and one `quiz.md` for the questions and your answers. `/update-lessons` converts the lessons that are not complete.
+
 Study the lesson in this order:
 
 1. **Theory.** For each topic folder in `Theory/`, in order:
-   1. Read `theory.md`.
-   2. Do the two small exercises in `practice.md`. Save each file in the topic folder, with the name that `practice.md` gives.
-   3. Do not open `practice-solution.md` before you try the exercises.
+   1. Read `theory.html`.
+   2. Do the two small exercises in `practice.html`. Save each file in the topic folder, with the name that `practice.html` gives.
+   3. Do not open `practice-solution.html` before you try the exercises.
 2. **Exercises.** For each exercise folder in `Exercises/`, in order:
-   1. Read `exercise.md`.
-   2. If `exercise.md` has a `## Setup` section, do the setup first (e.g. start the database).
+   1. Read `exercise.html`.
+   2. If `exercise.html` has a "Setup" section, do the setup first (e.g. start the database).
    3. Write your code in the exercise folder.
-   4. Run the test command from the "How to verify" section of `exercise.md`.
-3. **Quiz.** Open `quiz.md`. Write each answer on the `**Your answer:**` line. Do not open the answer key before you answer.
-4. **Project.** Read `Project/project.md`. Build the project from scratch in the `Project/` folder. You can also use what you learned in earlier lessons.
+   4. Run the test command from the "How to verify" section of `exercise.html`.
+3. **Quiz.** Read `quiz.html`. Write each answer in `quiz-answers.md`, after `**Your answer:**`. Do not open `quiz-key.md` before you answer.
+4. **Project.** Read `Project/project.html`. Build the project from scratch in the `Project/` folder. You can also use what you learned in earlier lessons.
    1. Follow the requirements and the interface exactly. The checks use them.
-   2. Use the concepts in `## Concepts to apply`. The check looks for them in your code.
+   2. Use the concepts in "Concepts to apply". The check looks for them in your code.
    3. If the project has acceptance tests, run them as the "How to verify" section says.
    4. Run `/check-project`.
 
@@ -121,7 +134,7 @@ You can run `/check-progress` at any time. It checks the work that you did. It a
 
 If you have a question, or you are blocked on an exercise, run `/teacher <question>`. It guides you to the answer with questions and hints, but it does not give the solutions.
 
-The lessons use Mermaid diagrams. GitHub shows them as pictures. In your editor, you can need an extension, e.g. a Mermaid preview extension for VS Code.
+The lessons are HTML pages. Open them in your browser. You do not need an internet connection.
 
 ## Track your progress with git
 
@@ -163,4 +176,11 @@ git -C <path-to-alf-study-skills> pull
 python3 <path-to-alf-study-skills>/scripts/install-claude.py
 ```
 
-Then run `/bootstrap-update`. It finds the files that use an older structure, and updates them. It does not change the content of your lessons, and it does not remove your progress. To only see what is outdated, run `/bootstrap-update --check`.
+Start Claude Code again, and run `/update-lessons`. It shows a plan, and asks you to confirm it. Commit your work first.
+
+- A lesson that you completed does not change.
+- A lesson that you started gets the new format. Your progress, your code, and your answers stay.
+- A lesson that you did not start is updated, or written again.
+- The other files, e.g. `state.json` and the home page, are updated too.
+
+To only see what is outdated, run `/update-lessons --check`. To update everything except the lessons, run `/bootstrap-update`.

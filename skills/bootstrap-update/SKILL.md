@@ -1,6 +1,6 @@
 ---
 name: bootstrap-update
-description: Update a study repository that an older version of the study skills set up. Find what is outdated (study profile in state.json, no Study environment section, old language rule, PascalCase JSON keys, progress.json without theory list or with missing entries, state.json out of sync, old ROADMAP.md or PROGRESS.md format, missing README.md, old commands in .claude/commands), ask only for the missing facts (with the same questions as bootstrap), and update the files to the current structure. It never changes the content of the lessons. It changes only CLAUDE.md, state.json, the progress.json files, ROADMAP.md and PROGRESS.md headings and checkboxes, README.md and old command files. Use when the user runs /bootstrap-update, or after they install a new version of the skills in an existing study repository.
+description: Update a study repository that an older version of the study skills set up. Find what is outdated (study profile in state.json, no Study environment section, old language rule, PascalCase JSON keys, progress.json without theory list or with missing entries, state.json out of sync, old ROADMAP.md or PROGRESS.md format, missing README.md, old commands in .claude/commands), ask only for the missing facts (with the same questions as bootstrap), and update the files to the current structure. It never changes the content of the lessons: the update-lessons skill does that. It changes only CLAUDE.md, state.json, the progress.json files, ROADMAP.md and PROGRESS.md headings and checkboxes, README.md and old command files. Use when the user runs /bootstrap-update, or after they install a new version of the skills in an existing study repository.
 argument-hint: [--check] [any extra information, e.g. your language or operating system]
 ---
 
@@ -10,8 +10,8 @@ This skill uses parts of the `bootstrap` skill. Its file is `../bootstrap/SKILL.
 
 ## Rules
 
-- **Do not change the content of the lessons.** Do not change, move, rename or delete these files: `theory.md`, `practice.md`, `practice-solution.md`, `quiz.md`, the files in `Exercises/`, the files in the `Project/` folder of a lesson, the files in `Projects/` (except `progress.json`), and the student's files. Do not add a `**Covers:**` line. Do not move an old `theory.md` into a `Theory/` folder.
-- You can change only these files: `CLAUDE.md`, `state.json`, `Lessons/*/progress.json`, `Projects/*/progress.json`, `ROADMAP.md` and `PROGRESS.md` (only the headings, the format and the checkboxes, see step 1.5), `README.md`, and the old command files in `.claude/commands/` (see step 1.7).
+- **Do not change the content of the lessons.** Do not change, move, rename or delete these files: the lesson pages (`theory.html`, `practice.html` and so on, or the Markdown files with the same names in an older lesson), the quiz files, the files in `Exercises/`, the files in the `Project/` folder of a lesson, the files in `Projects/` (except `progress.json`), and the student's files. Do not convert Markdown files to HTML. Do not add a `**Covers:**` line. Do not move an old `theory.md` into a `Theory/` folder. The `update-lessons` skill updates the lessons.
+- You can change only these files: `CLAUDE.md`, `state.json`, `Lessons/*/progress.json`, `Projects/*/progress.json`, `ROADMAP.md` and `PROGRESS.md` (only the headings, the format and the checkboxes, see step 1.5), `README.md`, the home page (`index.html` in the root, and `page-assets/`), and the old command files in `.claude/commands/` (see step 1.7).
 - **Never lose progress.** Never change a `true` value to `false`. Never uncheck a `- [x]` item. When you are not sure, keep the value and ask the user.
 - Ask before you replace or delete a file that the user may have changed (`ROADMAP.md`, `PROGRESS.md`, `README.md`, old commands).
 - Do not change files before the user confirms the plan in step 4.
@@ -71,8 +71,8 @@ The current format is in `STRUCTURE.md` and in step 7 of the `new-lesson` skill.
 - **Entries with no folder:** an entry whose `name` matches no folder. Do not remove it. Note it. Step 3.4 asks the user.
 - **No `isQuizCompleted`.** Add it. The value is `true` if the lesson is complete, and `false` in other cases.
 - **No `isProjectCompleted`:**
-  - If the lesson has no `Project/project.md` (an older lesson), this is correct. The lesson has no project. Do not add the key.
-  - If the lesson has `Project/project.md`, add the key. The value is `true` if the lesson is complete, and `false` in other cases.
+  - If the lesson has no `Project/project.html` or `Project/project.md` (an older lesson), this is correct. The lesson has no project. Do not add the key.
+  - If the lesson has one of these files, add the key. The value is `true` if the lesson is complete, and `false` in other cases.
 - **A complete lesson that is not marked:** all theory topics, all exercises, the quiz and the project (if the key exists) are `true`, but `completed` is `false`. Set `completed` to `true`.
 - Do not judge the student's work. Only `/check-progress` does that.
 
@@ -94,7 +94,7 @@ The current formats are in bootstrap step 8 and in the `roadmap-builder` agent. 
   - Keep all bullets, all items and all checkboxes as they are.
 - **Missing fixed markers.** `**Practice:**` in `ROADMAP.md`, `Practice:` items and a `## Section Summary` list at the end of `PROGRESS.md`. Plan to add the missing `## Section Summary`. A section is checked in the summary only if all its subsections are checked.
 - **The two files do not match.** A subsection is in one file and not in the other. Note it. Step 3.4 asks the user if you add the missing subsection to `PROGRESS.md`. Never remove a subsection.
-- **Checkboxes out of sync.** A complete lesson (`completed: true`, or planned as complete in step 1.3) covers a subsection, but some items of the subsection are not checked. Plan to check them, as in step 4 of the `check-progress` skill. Find what a lesson covers from the `**Covers:**` line of `Theory/1_*/theory.md` (or of `theory.md` for an older lesson). Never uncheck an item.
+- **Checkboxes out of sync.** A complete lesson (`completed: true`, or planned as complete in step 1.3) covers a subsection, but some items of the subsection are not checked. Plan to check them, as in step 4 of the `check-progress` skill. Find what a lesson covers from the `<meta name="covers">` tag of `Theory/1_*/theory.html` (or the `**Covers:**` line of `Theory/1_*/theory.md` or `theory.md` in an older lesson). Never uncheck an item.
 - **The language of the files.** If the profile language is not the language of the two files, note it. Step 3.4 asks the user.
 
 ### 1.6 `README.md`
@@ -114,7 +114,7 @@ The install script copies the new files, but it does not delete the old ones. Lo
 
 An old `new-lesson.md` or `check-project.md` command has the same name as the `new-lesson` or `check-project` skill. It can run the old process. Plan to delete these files. Step 3.4 asks the user. Do not touch other files in `.claude/`.
 
-Also check that `.claude/skills/` has the current skills: `bootstrap`, `bootstrap-update`, `check-progress`, `check-project`, `commit`, `new-lesson`, `recap`, `select-lesson`, `teacher`. If one is missing, tell the user to run the install script again (see `README.md` of the study skills repository), and stop.
+Also check that `.claude/skills/` has the current skills: `bootstrap`, `bootstrap-update`, `check-progress`, `check-project`, `commit`, `new-lesson`, `recap`, `select-lesson`, `teacher`, `update-lessons`. If one is missing, tell the user to run the install script again (see `README.md` of the study skills repository), and stop.
 
 ## 2. Report what is outdated
 
@@ -221,7 +221,11 @@ Do this only if `ROADMAP.md` is missing, or the user chose to rebuild it. Ask th
 
 Write the file as in bootstrap step 9, from `../bootstrap/assets/README.md`.
 
-### 5.7 Old command files
+### 5.7 The home page
+
+Build the home page of the study repository, as "The home page" in `../new-lesson/references/html-pages.md` (relative to the folder of this skill) says. If the script says that `index.html` exists and that it did not create it, tell the user.
+
+### 5.8 Old command files
 
 Delete the old command files from step 1.7, if the user agreed. Delete only the files in that list.
 
@@ -242,6 +246,7 @@ Reply with:
 - The list of the files that you changed, and for each file what you changed.
 - The list of the files that you did not change, and why (up to date, or the user chose to keep them).
 - The problems that the user must fix, e.g. a project with no `progress.json`, or a `**Covers:**` line that matches no subsection.
+- If a lesson that is not complete has the format of an older version (e.g. `theory.md` pages), tell the user that `/update-lessons` updates it, and keeps the progress.
 - The next step: run `/select-lesson` if there is no current lesson. Or continue with the current lesson and `/check-progress`.
 
 ## 8. Commit the update
@@ -258,5 +263,6 @@ On "Commit the update", commit the files directly with `git`. Do not use the `co
   2. `chore: migrate state.json and progress.json to the current format`
   3. `docs: update ROADMAP.md and PROGRESS.md to the current format`
   4. `docs: update README.md`
-  5. `chore: remove old study commands`
+  5. `chore: update study home page`
+  6. `chore: remove old study commands`
 - Show the user the list of commits.
