@@ -10,70 +10,37 @@ A collection of Claude Code commands, skills, and agents. They help you study a 
 
 ## Set up a study repository
 
-You install the commands, skills, and agents into the study repository. They go into its `.claude/` folder. Claude Code then finds them when you open the study repository.
+The clone of this repository becomes your study repository. The commands, skills, and agents go into its `.claude/` folder. Claude Code then finds them.
 
 ### 1. Clone this repository
 
-Go to the folder where you keep your projects. Clone this repository there:
+Clone into a folder with the name of your subject. For example, `java-study`:
 
 ```bash
-git clone https://github.com/FigueiroaAndre/alf-study-skills.git
+git clone https://github.com/FigueiroaAndre/alf-study-skills.git java-study
 ```
 
-### 2. Create the study folder
-
-In the same parent folder, create a folder for the subject. For example, `java-study`:
-
-```bash
-mkdir java-study
-```
-
-Now the two folders are next to each other:
-
-```
-...
-├── alf-study-skills/
-├── java-study/
-```
-
-### 3. Initialize Git in the study folder
+### 2. Run the install script
 
 ```bash
 cd java-study
-git init
+python3 scripts/install-claude.py
 ```
 
-### 4. Install into the study repository
+The script asks you to confirm. Then it does these steps:
 
-From `java-study`, run the install script. The syntax is:
+1. It installs the commands, skills, and agents into `.claude/`.
+2. It keeps `update-skills.py` in the `scripts/` folder.
+3. It deletes the files and the Git history of `alf-study-skills` from the folder. Files that Git does not track stay.
+4. It starts a new Git repository (`git init`).
 
-```bash
-python3 <path-to-alf-study-skills>/scripts/install-claude.py
-```
+At the end, the folder contains only `.claude/`, `scripts/update-skills.py`, and the new `.git/`.
 
-The two folders are next to each other, so the command is:
+To see what the script copies and deletes, without any change, add `--dry-run`. To skip the question, add `--yes`.
 
-```bash
-python3 ../alf-study-skills/scripts/install-claude.py
-```
+> **Note:** The script stops if the clone has changes that are not committed, commits that are not pushed, stashes, or linked worktrees. This protects your work if you change the skills in that clone.
 
-With no arguments, the script installs into the current directory. It copies these items:
-
-| From `alf-study-skills` | To `java-study` |
-| --- | --- |
-| `commands/<name>.md` | `.claude/commands/<name>.md` |
-| `skills/<name>/` | `.claude/skills/<name>/` |
-| `agents/<name>.md` | `.claude/agents/<name>.md` |
-
-To see the list of files before the script copies them, add `--dry-run`:
-
-```bash
-python3 ../alf-study-skills/scripts/install-claude.py --dry-run
-```
-
-> **Note:** You cannot install into `alf-study-skills`. The script stops with an error if the target is this repository.
-
-### 5. Start Claude Code
+### 3. Start Claude Code
 
 Start Claude Code in `java-study`:
 
@@ -83,7 +50,7 @@ claude
 
 Type `/` to see the list of commands. Make sure that `/bootstrap` is in the list.
 
-### 6. Run the bootstrap skill
+### 4. Run the bootstrap skill
 
 Run `/bootstrap`. You can add the subject and your background after the command. This gives Claude the facts, so it asks fewer questions:
 
@@ -157,11 +124,21 @@ git log --format='%ad %s' --date=short --grep='^progress('
 
 ## Update the installed files
 
-To get a new version, pull `alf-study-skills`. Then run the install script again from the study repository. The script replaces the files that already exist:
+To get a new version, run this command in the study repository:
 
 ```bash
-git -C ../alf-study-skills pull
-python3 ../alf-study-skills/scripts/install-claude.py
+python3 scripts/update-skills.py
+```
+
+The script clones `alf-study-skills` into a temporary folder. It runs the install script of that clone on your study repository. The files that already exist are replaced. Then it deletes the temporary folder. You do not need another clone on your machine.
+
+To see the list of files without any change, add `--dry-run`.
+
+**A study repository without `scripts/update-skills.py`:** clone `alf-study-skills` one time, and run its install script with the path of your study repository. Then delete the clone.
+
+```bash
+git clone https://github.com/FigueiroaAndre/alf-study-skills.git
+python3 alf-study-skills/scripts/install-claude.py java-study
 ```
 
 A new version can change the structure of the study repository, and the format of the lessons. Then start Claude Code in the study repository, and run one of these commands:
