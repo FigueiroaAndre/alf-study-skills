@@ -12,6 +12,8 @@ This file describes the folders and files that the commands in `commands/`, the 
 ├── README.md                  # Created by /bootstrap (from skills/bootstrap/assets/README.md, in the profile language). How to use the skills.
 ├── state.json                 # Created by /bootstrap. Current lesson and current project.
 ├── index.html                 # The home page: the roadmap, the progress, and links to the lessons. A script builds it.
+├── scripts/
+│   └── update-skills.py       # Created by the install script. Gets a new version of the skills.
 ├── page-assets/               # Shared style of the pages (lesson.css, lesson.js), and labels.json for a language that is not English
 ├── Lessons/
 │   └── <NN>_<subject>/        # One folder per lesson, e.g. 03_records/

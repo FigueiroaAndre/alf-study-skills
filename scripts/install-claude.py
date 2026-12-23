@@ -7,9 +7,14 @@ Source layout (in this repository):
     agents/<name>.md            -> <dest>/agents/<name>.md
 
 <dest> is `<target>/.claude` for a project, or `~/.claude` with --global.
+A project also gets `scripts/update-skills.py`.
+
+When the target is this repository (a fresh clone), the script turns the clone
+into a study repository. It installs the files, deletes the files and the Git
+history of this repository, and starts a new Git repository.
 
 Usage:
-    python3 scripts/install-claude.py                  # install in the current directory
+    python3 scripts/install-claude.py                  # in a fresh clone: turn it into a study repository
     python3 scripts/install-claude.py path/to/study-repo
     python3 scripts/install-claude.py --global
     python3 scripts/install-claude.py --dry-run
@@ -19,12 +24,16 @@ macOS and Linux.
 """
 
 import argparse
+import os
 import shutil
+import stat
+import subprocess
 import sys
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 IGNORED_NAMES = {".gitkeep", ".DS_Store"}
+UPDATE_SCRIPT = Path("scripts") / "update-skills.py"
 
 
 def parse_args():
@@ -46,14 +55,24 @@ def parse_args():
     parser.add_argument(
         "--dry-run",
         action="store_true",
-        help="Print what would be copied. Do not write any file.",
+        help="Print what would be copied and deleted. Do not change any file.",
+    )
+    parser.add_argument(
+        "--yes",
+        action="store_true",
+        help="Do not ask for confirmation before the clone becomes a study repository.",
     )
     return parser.parse_args()
 
 
+installed = set()
+
+
 def copy_file(src, dst, dry_run):
+    installed.add(dst)
     print(f"  {src.relative_to(REPO_ROOT)} -> {dst}")
-    if dry_run:
+    # In a fresh clone, the update script is already in its place.
+    if dry_run or src == dst:
         return
     dst.parent.mkdir(parents=True, exist_ok=True)
     shutil.copy2(src, dst)
@@ -97,8 +116,67 @@ def install_skills(dest, dry_run):
     return count
 
 
+def git(*args):
+    result = subprocess.run(
+        ["git", "-C", str(REPO_ROOT), *args], capture_output=True, text=True, check=True
+    )
+    return result.stdout
+
+
+def find_unsaved_work():
+    """Reasons why it is not safe to delete the Git history of this clone."""
+    if not (REPO_ROOT / ".git").is_dir():
+        return ["this folder is not a normal Git clone"]
+    checks = [
+        (("status", "--porcelain"), "there are changes that are not committed"),
+        (("log", "--branches", "HEAD", "--not", "--remotes", "--oneline"), "there are commits that are not pushed"),
+        (("stash", "list"), "there are stashes"),
+    ]
+    reasons = [reason for args, reason in checks if git(*args).strip()]
+    if git("worktree", "list", "--porcelain").count("worktree ") > 1:
+        reasons.append("there are linked worktrees")
+    return reasons
+
+
+def make_writable_and_retry(function, path, _):
+    """Git makes some files read-only, and Windows does not delete them."""
+    os.chmod(path, stat.S_IWRITE)
+    function(path)
+
+
+def remove_repository(installed, dry_run):
+    """Delete the tracked files (except the installed ones) and the Git history.
+
+    Files that Git does not track stay.
+    """
+    tracked = [REPO_ROOT / name for name in git("ls-files", "-z").split("\0") if name]
+    removed = [path for path in tracked if path not in installed]
+    for path in removed:
+        print(f"  delete {path.relative_to(REPO_ROOT)}")
+    print("  delete .git")
+    if dry_run:
+        return
+    for path in removed:
+        path.unlink()
+    folders = {parent for path in removed for parent in path.parents if REPO_ROOT in parent.parents}
+    for folder in sorted(folders, key=lambda p: len(p.parts), reverse=True):
+        if not any(folder.iterdir()):
+            folder.rmdir()
+    shutil.rmtree(REPO_ROOT / ".git", onerror=make_writable_and_retry)
+
+
+def confirm():
+    print(f"This turns {REPO_ROOT} into a study repository.")
+    print("It deletes the files and the Git history of alf-study-skills in this folder.")
+    try:
+        return input("Continue? [y/N] ").strip().lower() in {"y", "yes"}
+    except EOFError:
+        return False
+
+
 def main():
     args = parse_args()
+    in_place = False
     if args.use_global:
         dest = Path.home() / ".claude"
     else:
@@ -106,12 +184,19 @@ def main():
         if not target.is_dir():
             print(f"error: target directory does not exist: {target}", file=sys.stderr)
             return 1
-        if target == REPO_ROOT:
-            print("error: target is this repository. Choose a study repository.", file=sys.stderr)
-            return 1
+        in_place = target == REPO_ROOT
         dest = target / ".claude"
 
     prefix = "[dry run] " if args.dry_run else ""
+    if in_place and not args.dry_run:
+        reasons = find_unsaved_work()
+        if reasons:
+            print(f"error: cannot turn this clone into a study repository: {'; '.join(reasons)}.", file=sys.stderr)
+            return 1
+        if not (args.yes or confirm()):
+            print("Stopped. No file changed.")
+            return 1
+
     print(f"{prefix}Installing into {dest}")
 
     print("Commands:")
@@ -121,7 +206,18 @@ def main():
     print("Agents:")
     agents = install_agents(dest, args.dry_run)
 
+    if not args.use_global:
+        print("Update script:")
+        copy_file(REPO_ROOT / UPDATE_SCRIPT, target / UPDATE_SCRIPT, args.dry_run)
+
     print(f"{prefix}Done: {commands} commands, {skills} skills, {agents} agents.")
+
+    if in_place:
+        print("Removing the alf-study-skills repository:")
+        remove_repository(installed, args.dry_run)
+        if not args.dry_run:
+            subprocess.run(["git", "init", "--quiet", str(REPO_ROOT)], check=True)
+            print("Started a new Git repository. Run `claude` here, then run /bootstrap.")
     return 0
 
 

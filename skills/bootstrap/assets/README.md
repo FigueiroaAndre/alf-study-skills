@@ -169,12 +169,13 @@ Do not remove the `## Study profile` and `## Study environment` sections. You ca
 
 ## Update the skills
 
-The skills come from the `alf-study-skills` repository. To get a new version, pull that repository. Then run its install script again from this folder:
+The skills come from the `alf-study-skills` repository. To get a new version, run this command in this folder:
 
 ```bash
-git -C <path-to-alf-study-skills> pull
-python3 <path-to-alf-study-skills>/scripts/install-claude.py
+python3 scripts/update-skills.py
 ```
+
+The script downloads the new version into a temporary folder, installs it here, and deletes the temporary folder.
 
 Start Claude Code again, and run `/update-lessons`. It shows a plan, and asks you to confirm it. Commit your work first.
 
