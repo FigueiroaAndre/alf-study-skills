@@ -114,7 +114,7 @@ The install script copies the new files, but it does not delete the old ones. Lo
 
 An old `new-lesson.md` or `check-project.md` command has the same name as the `new-lesson` or `check-project` skill. It can run the old process. Plan to delete these files. Step 3.4 asks the user. Do not touch other files in `.claude/`.
 
-Also check that `.claude/skills/` has the current skills: `bootstrap`, `bootstrap-update`, `check-progress`, `check-project`, `commit`, `new-lesson`, `recap`, `select-lesson`, `teacher`, `update-lessons`. If one is missing, tell the user to run the install script again (see `README.md` of the study skills repository), and stop.
+Also check that `.claude/skills/` has the current skills: `bootstrap`, `bootstrap-update`, `check-progress`, `check-project`, `commit`, `create-multiple-lessons`, `new-lesson`, `recap`, `select-lesson`, `teacher`, `update-lessons`. If one is missing, tell the user to run the install script again (see `README.md` of the study skills repository), and stop.
 
 ## 2. Report what is outdated
 

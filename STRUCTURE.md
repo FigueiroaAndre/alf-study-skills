@@ -79,6 +79,8 @@ This file describes the folders and files that the commands in `commands/`, the 
 
 `/update-lessons` is not in the table, because it can change all the files: the root files (as `/bootstrap-update` does), and the files of the lessons that are not complete. It starts agents that make the changes: `lesson-update-planner` finds what is outdated, `lesson-updater` updates a lesson, and the agents of `/new-lesson` write a lesson again. It never changes a completed lesson. In a lesson that the student started, it never changes the student's files or a value in `progress.json`, and it keeps the answers of the quiz. The script `skills/update-lessons/scripts/lesson_guard.py` copies the files to a temporary directory before the update, and checks these rules after it.
 
+`/create-multiple-lessons` is not in the table, because it does not write lesson files itself. It starts one sub-agent for each lesson, one after the other. Each sub-agent runs `/new-lesson --no-select`, so it touches the same files as `/new-lesson`. It does not change `lesson.current` in `state.json`.
+
 `/teacher` is not in the table, because it does not change these files. It only creates new support files in `Teacher/`, when they help. It reads `CLAUDE.md`, `ROADMAP.md`, `PROGRESS.md`, `state.json`, and the lesson and project files, to answer the user's questions and to find the lessons that the user did not study yet.
 
 `/recap` is not in the table, because it does not change files. It reads `CLAUDE.md`, `ROADMAP.md`, `PROGRESS.md`, `state.json`, the `progress.json` files, the lesson folders and the progress commits in the git log. It tells the user the latest progress and the most likely next step.
@@ -213,7 +215,7 @@ You can edit the study profile, and you can add teaching guidance to this file. 
 
 This file points to the current lesson and the current project. `/bootstrap` creates it. If it does not exist, `/select-lesson` creates it.
 
-`/new-lesson` does not change it, so you can create more lessons in advance. At the end, `/new-lesson` asks if you want to select the new lesson. `/select-lesson` sets `lesson.current`. With no argument, it selects the next lesson of the roadmap. It warns you if the current lesson is not complete. If the lesson does not exist, it offers to create it with `/new-lesson`.
+`/new-lesson` does not change it, so you can create more lessons in advance. At the end, `/new-lesson` asks if you want to select the new lesson. `/create-multiple-lessons` creates more lessons in one run, and does not ask. `/select-lesson` sets `lesson.current`. With no argument, it selects the next lesson of the roadmap. It warns you if the current lesson is not complete. If the lesson does not exist, it offers to create it with `/new-lesson`.
 
 ```json
 {
