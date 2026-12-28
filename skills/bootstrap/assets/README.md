@@ -96,6 +96,7 @@ Then use these commands in a loop:
 | Command | What it does |
 | --- | --- |
 | `/new-lesson [subject]` | Creates a lesson. With no subject, it uses the next `ROADMAP.md` subsection that has no lesson. You can also give a subsection number (e.g. `2.3`), a subsection title, or any subject. |
+| `/create-multiple-lessons <number>` | Creates the next lessons of the roadmap, e.g. `/create-multiple-lessons 3`. One sub-agent creates each lesson with `/new-lesson`, one after the other. It does not change the current lesson. If a lesson fails, it stops and tells you. |
 | `/select-lesson [lesson]` | Selects the current lesson. You can give a folder name, a lesson number, a roadmap subsection, or a subject. With no argument, it selects the next lesson of the roadmap. If the lesson does not exist, it offers to create it. |
 | `/check-progress [request]` | Checks the current lesson: the practice of each theory topic, the exercises, and the quiz. It gives feedback and updates your progress. Then it commits your progress. It does not give the solution of an exercise. To see a solution, ask for it, e.g. `/check-progress show solution for exercise 3`. |
 | `/check-project [request]` | Checks the project of the current lesson. It runs the project and its acceptance tests, checks each requirement, and checks that your code uses the concepts of the lesson. It gives feedback and updates your progress. Then it commits your progress. To see a solution, ask for it: `/check-project show solution`. |
@@ -106,7 +107,7 @@ Then use these commands in a loop:
 | `/bootstrap-update` | Updates this repository to the structure of a new version of the skills. It does not change the content of your lessons. |
 | `/update-lessons [lessons]` | Updates the lessons and the other files of this repository to a new version of the skills. It keeps your progress, your code, and your answers. Completed lessons do not change. |
 
-You can create more than one lesson in advance. `/new-lesson` does not change the current lesson. `/check-progress` checks only the current lesson.
+You can create more than one lesson in advance, with `/new-lesson` or `/create-multiple-lessons`. They do not change the current lesson. `/check-progress` checks only the current lesson.
 
 ## A lesson
 

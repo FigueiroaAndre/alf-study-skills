@@ -89,6 +89,7 @@ After setup, use these commands in a loop:
 | Command | What it does |
 | --- | --- |
 | `/new-lesson [subject]` | Creates a lesson: theory topics with small practice exercises, exercises with test files, a quiz, and a project proposal. The project is a small, usable program that you build from scratch. It can come with acceptance tests. The lesson is a set of HTML pages that you open in your browser. It adds tables, diagrams, interactive demos, and support files (e.g. a Docker Compose file for a database) only when they help. With no subject, it uses the next `ROADMAP.md` subsection that has no lesson in `Lessons/`. It does not change the current lesson. At the end, it asks if you want to select the new lesson. |
+| `/create-multiple-lessons <number>` | Creates the next lessons of the roadmap, e.g. `/create-multiple-lessons 3`. One sub-agent creates each lesson with `/new-lesson`, one after the other. It does not change the current lesson. If a lesson fails, it stops and tells you. |
 | `/select-lesson [lesson]` | Selects the current lesson, for `/check-progress`. You can give a folder name, a lesson number, a roadmap subsection, or a subject. With no argument, it selects the next lesson of the roadmap. If the current lesson is not complete, it asks if you want to keep it. If the lesson does not exist, it offers to create it with `/new-lesson`. |
 | `/check-progress [request]` | Checks the current lesson: the practice of each theory topic, the exercises, and the quiz. One `lesson-checker` agent checks each theory topic and each exercise, and one agent checks the whole quiz. The agents run in parallel. It gives feedback and updates your progress. At the end, it runs `/commit` to record your progress. It does not give the solution of an exercise, unless you ask for it. It does not check the project: `/check-project` does that. |
 | `/check-project [request]` | Checks the project of the current lesson. One `lesson-project-checker` agent runs the project and its acceptance tests. It checks each requirement, and checks that your code uses the concepts of the lesson. It gives feedback and updates your progress. At the end, it runs `/commit`. |
@@ -133,6 +134,14 @@ python3 scripts/update-skills.py
 The script clones `alf-study-skills` into a temporary folder. It runs the install script of that clone on your study repository. The files that already exist are replaced. Then it deletes the temporary folder. You do not need another clone on your machine.
 
 To see the list of files without any change, add `--dry-run`.
+
+The script installs the `main` branch. To test a different branch before its merge, add `--branch`:
+
+```bash
+python3 scripts/update-skills.py --branch <branch>
+```
+
+The branch must be on GitHub. To go back to `main`, run the script again without `--branch`. The script does not delete files, so a skill that exists only in the other branch stays in `.claude/skills/`. Delete its folder yourself.
 
 **A study repository without `scripts/update-skills.py`:** clone `alf-study-skills` one time, and run its install script with the path of your study repository. Then delete the clone.
 
