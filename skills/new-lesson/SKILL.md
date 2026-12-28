@@ -1,7 +1,7 @@
 ---
 name: new-lesson
-description: Create the next lesson of the study repository. Find the next ROADMAP.md subsection that has no lesson in Lessons/, or use the subject in the argument. Then create the lesson folder with one theory topic per roadmap bullet (one lesson-theory-writer agent), a quiz (lesson-quiz-writer agent), 4 to 6 planned exercises with test files (lesson-exercise-writer agents), a project proposal with optional acceptance tests (lesson-project-writer agent), and progress.json. The quiz, exercise and project agents run in parallel. It does not change state.json: at the end, it asks if the user wants to select the new lesson with the select-lesson skill (with --select, it selects it without a question). Use when the user runs /new-lesson or wants a new lesson, and from the select-lesson skill.
-argument-hint: [roadmap subsection number or title, or any subject] [--select]
+description: Create the next lesson of the study repository. Find the next ROADMAP.md subsection that has no lesson in Lessons/, or use the subject in the argument. Then create the lesson folder with one theory topic per roadmap bullet (one lesson-theory-writer agent), a quiz (lesson-quiz-writer agent), 4 to 6 planned exercises with test files (lesson-exercise-writer agents), a project proposal with optional acceptance tests (lesson-project-writer agent), and progress.json. The quiz, exercise and project agents run in parallel. It does not change state.json: at the end, it asks if the user wants to select the new lesson with the select-lesson skill (with --select, it selects it without a question; with --no-select, it does not ask and does not select it). Use when the user runs /new-lesson or wants a new lesson, and from the select-lesson and create-multiple-lessons skills.
+argument-hint: [roadmap subsection number or title, or any subject] [--select | --no-select]
 ---
 
 Create a new lesson in the study repository. All paths below are relative to the root of the **study repository** (the current working directory). This skill works for any subject of study. It does not read `state.json` to decide what to create, and it does not change `state.json`. The user can create more lessons in advance. The `select-lesson` skill selects the current lesson.
@@ -18,6 +18,8 @@ Create a new lesson in the study repository. All paths below are relative to the
   - The value `none` means that the lesson is not in the roadmap.
 
 If `$ARGUMENTS` contains `--select`, remove it from the arguments and remember it. It means that the user already chose to select the new lesson (the `select-lesson` skill sends it). Step 10 uses it.
+
+If `$ARGUMENTS` contains `--no-select`, remove it from the arguments and remember it. It means that the current lesson must stay, and that you cannot ask the user questions (the `create-multiple-lessons` skill sends it to a sub-agent). If a step below tells you to ask the user, use the result for "no answer".
 
 Write all study files in the language of the study profile, and follow the language rule in `CLAUDE.md`. Use the same language when you talk to the user.
 
@@ -287,6 +289,8 @@ Reply with:
 ## 10. Offer to select the new lesson
 
 If you got `--select`, do not ask. Invoke the `select-lesson` skill with the Skill tool, with the arguments `Lessons/<NN>_<subject> --yes`. Then stop.
+
+If you got `--no-select`, do not ask, and do not change `state.json`. Stop.
 
 Otherwise:
 
