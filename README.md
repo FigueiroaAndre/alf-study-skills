@@ -135,6 +135,14 @@ The script clones `alf-study-skills` into a temporary folder. It runs the instal
 
 To see the list of files without any change, add `--dry-run`.
 
+The script installs the `main` branch. To test a different branch before its merge, add `--branch`:
+
+```bash
+python3 scripts/update-skills.py --branch <branch>
+```
+
+The branch must be on GitHub. To go back to `main`, run the script again without `--branch`. The script does not delete files, so a skill that exists only in the other branch stays in `.claude/skills/`. Delete its folder yourself.
+
 **A study repository without `scripts/update-skills.py`:** clone `alf-study-skills` one time, and run its install script with the path of your study repository. Then delete the clone.
 
 ```bash
